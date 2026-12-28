@@ -250,6 +250,7 @@ function renderRecords() {
 
     pageRecords.forEach(({ record }) => {
         const row = document.createElement("tr");
+        row.classList.toggle("record-has-cover", Boolean(coverState.get(record).url));
         columns.forEach((column) => {
             if (column.isCover) {
                 row.append(coverCell(record, column.label));

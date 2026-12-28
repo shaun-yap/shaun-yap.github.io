@@ -46,6 +46,23 @@ Choose 10, 25, 50, or all entries per page. Sorting applies to the full record l
     width: 100%;
   }
 
+  #records-table tbody td {
+    box-sizing: border-box;
+    height: 1.5rem;
+    max-height: 1.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  #records-table tbody tr.record-has-cover td {
+    height: 6rem;
+    max-height: 6rem;
+  }
+
   .records-pagination {
     display: flex;
     align-items: center;
@@ -85,55 +102,33 @@ Choose 10, 25, 50, or all entries per page. Sorting applies to the full record l
 
   @media screen and (max-width: 768px) {
     .records-table-container {
-      overflow: visible;
-    }
-
-    #records-table,
-    #records-table tbody,
-    #records-table tr,
-    #records-table td {
-      display: block;
-      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
 
     #records-table {
-      overflow: visible;
-    }
-
-    #records-table thead {
-      display: none;
-    }
-
-    #records-table tbody tr {
-      box-sizing: border-box;
-      margin: 0 0 1rem;
-      padding: 0.5rem 1rem;
-      border: 1px solid #dce6f0;
-      border-radius: 0.5rem;
-      background: #fff;
+      display: table;
+      width: max-content;
+      min-width: 100%;
     }
 
     #records-table tbody td {
-      display: grid;
-      grid-template-columns: minmax(8.5rem, 42%) minmax(0, 1fr);
-      gap: 0.75rem;
-      padding: 0.5rem 0;
-      border: 0;
-      overflow-wrap: anywhere;
-      text-align: left;
+      display: table-cell;
+      padding-right: 0.25rem;
+      padding-left: 0.25rem;
     }
 
-    #records-table tbody td:first-child {
-      display: grid;
+    #records-table tbody tr.record-has-cover td {
+      height: 5rem;
+      max-height: 5rem;
     }
 
     #records-table tbody td::before {
-      content: attr(data-label);
-      font-weight: 700;
+      content: none;
     }
 
     #records-table tbody td[colspan] {
-      display: block;
+      display: table-cell;
     }
 
     .record-cover {
