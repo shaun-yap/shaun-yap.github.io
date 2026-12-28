@@ -81,6 +81,329 @@
     "boughtPrice": null
   },
 
+    
+
+  {
+    "artist": "Arctic Monkeys",
+    "vinyl": "Favourite Worst Nightmare",
+    "year": 2007,
+    "myr": 140,
+    "boughtPrice": null
+  },  
+  
+  {
+    "artist": "Arctic Monkeys",
+    "vinyl": "Whatever People Say I Am, That's What I'm Not",
+    "year": 2006,
+    "myr": 140,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Arctic Monkeys",
+    "vinyl": "AM",
+    "year": 2013,
+    "myr": 140,
+    "boughtPrice": null
+  },
+
+  {
+    "artist": "Arctic Monkeys",
+    "vinyl": "<LOW> Suck It and See",
+    "year": 2011,
+    "myr": 140,
+    "boughtPrice": null
+  },
+  
+  {
+    "artist": "Arctic Monkeys",
+    "vinyl": "<LOW> Humbug",
+    "year": 2009,
+    "myr": 150,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Arctic Monkeys",
+    "vinyl": "<LOW> Tranquility Base Hotel And Casino",
+    "year": 2018,
+    "myr": 150,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Arctic Monkeys",
+    "vinyl": "<LOW> The Car",
+    "year": 2022,
+    "myr": 160,
+    "boughtPrice": null
+  },
+
+    
+  
+  {
+    "artist": "Michael Bublé",
+    "vinyl": "Love",
+    "year": 2018,
+    "myr": 130,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Michael Bublé",
+    "vinyl": "Crazy Love",
+    "year": 2009,
+    "myr": 150,
+    "boughtPrice": null
+  },
+      
+  {
+    "artist": "Michael Bublé",
+    "vinyl": "Christmas",
+    "year": 2011,
+    "myr": null,
+    "boughtPrice": null
+  },
+        
+  {
+    "artist": "Michael Bublé",
+    "vinyl": "It's Time",
+    "year": 2011,
+    "myr": null,
+    "boughtPrice": null
+  },
+          
+  {
+    "artist": "Michael Bublé",
+    "vinyl": "Call Me irresponsible",
+    "year": 2011,
+    "myr": 175,
+    "boughtPrice": null
+  },
+        
+  
+
+  {
+    "artist": "Frank Sinatra",
+    "vinyl": "Sinatra in Love",
+    "year": 2014,
+    "myr": 110,
+    "boughtPrice": null
+  },
+  
+  {
+    "artist": "Frank Sinatra",
+    "vinyl": "Ultimate Sinatra",
+    "year": 2015,
+    "myr": 210,
+    "boughtPrice": null
+  },
+
+    
+
+  {
+    "artist": "Chet Baker",
+    "vinyl": "Sings (Red Vinyl)",
+    "year": 2026,
+    "myr": 130,
+    "boughtPrice": null
+  },
+
+  
+
+  {
+    "artist": "John Coltrane",
+    "vinyl": "My Favourite Things",
+    "year": 2026,
+    "myr": 190,
+    "boughtPrice": null
+  },
+
+  
+
+  {
+    "artist": "Tate Mcrae",
+    "vinyl": "So Close To What???",
+    "year": 2026,
+    "myr": 220,
+    "boughtPrice": null
+  },
+
+    
+
+  {
+    "artist": "Raye",
+    "vinyl": "<HIGH> This Music May Contain Hope (Yellow Vinyl)",
+    "year": 2026,
+    "myr": 205,
+    "boughtPrice": null
+  },
+
+
+
+  {
+    "artist": "Louis Armstrong",
+    "vinyl": "What A Wonderful World: The Great Satchmo Live",
+    "year": 2015,
+    "myr": 115,
+    "boughtPrice": null
+  },
+
+
+
+  {
+    "artist": "Pray for the Wicked",
+    "vinyl": "Panic! At the Disco",
+    "year": 2018,
+    "myr": 140,
+    "boughtPrice": null
+  },
+  
+
+  
+  {
+    "artist": "For You (Translucent Pink /Black Vinyl)",
+    "vinyl": "Selena Gomez",
+    "year": 2026,
+    "myr": 245,
+    "boughtPrice": null
+  },
+
+    
+  
+  {
+    "artist": "Living Things (Red Smoke Vinyl)",
+    "vinyl": "Linkin Park",
+    "year": 2026,
+    "myr": 165,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "A Thousand Suns",
+    "vinyl": "Linkin Park",
+    "year": 2010,
+    "myr": 220,
+    "boughtPrice": null
+  },
+      
+  {
+    "artist": "Meteora",
+    "vinyl": "Linkin Park",
+    "year": 2023,
+    "myr": 210,
+    "boughtPrice": null
+  },
+        
+  {
+    "artist": "Hybrid Theory",
+    "vinyl": "Linkin Park",
+    "year": 2014,
+    "myr": 125,
+    "boughtPrice": null
+  },
+          
+  {
+    "artist": "<HIGH> The Hunting Party (Light Blue Vinyl)",
+    "vinyl": "Linkin Park",
+    "year": 2014,
+    "myr": 190,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "<HIGH> One More Light",
+    "vinyl": "Linkin Park",
+    "year": 2017,
+    "myr": 160,
+    "boughtPrice": null
+  },
+    
+
+
+  {
+    "artist": "Interstellar (Original Motion Picture Soundtrack)",
+    "vinyl": "Hans Zimmer",
+    "year": 2014,
+    "myr": null,
+    "boughtPrice": null
+  },
+  
+
+
+  {
+    "artist": "Christmas Essentials",
+    "vinyl": "Aretha Franklin",
+    "year": 2026,
+    "myr": 120,
+    "boughtPrice": null
+  },
+
+
+
+  {
+    "artist": "Birdy",
+    "vinyl": "Birdy",
+    "year": 2026,
+    "myr": 175,
+    "boughtPrice": null
+  },
+
+
+
+  {
+    "artist": "Damn",
+    "vinyl": "Kendrick Lamar",
+    "year": 2026,
+    "myr": 245,
+    "boughtPrice": null
+  },
+
+
+
+  {
+    "artist": "Emails I Can't Send Fwd: (Deluxe Edition) (Bone Vinyl)",
+    "vinyl": "Sabrina Carpenter",
+    "year": 2025,
+    "myr": 165,
+    "boughtPrice": null
+  },
+  
+  {
+    "artist": "Short n' Sweet (Vintage Bottle Vinyl)",
+    "vinyl": "Sabrina Carpenter",
+    "year": 2025,
+    "myr": 2024,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Mans Best Friend (Blue Vinyl)",
+    "vinyl": "Sabrina Carpenter",
+    "year": 2025,
+    "myr": 200,
+    "boughtPrice": null
+  },
+
+
+      
+  {
+    "artist": "Guts (The Sky Is Green Edition) (EU Press)",
+    "vinyl": "Olivia Rodrigo",
+    "year": 2026,
+    "myr": 190,
+    "boughtPrice": null
+  },
+        
+  {
+    "artist": "Sour (Ego Crush Edition) (EU Press)",
+    "vinyl": "Olivia Rodrigo",
+    "year": 2026,
+    "myr": 190,
+    "boughtPrice": null
+  },
+
+
   {
     "artist": "Laufey",
     "vinyl": "A Matter Of Time - Timeless Blue",
