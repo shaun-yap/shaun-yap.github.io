@@ -44,27 +44,29 @@ function retailerPriceSummary(record) {
 }
 
 function columnDefinitions() {
-    const dataColumns = headers.map((header) => {
-        const key = window.recordsCsv.canonicalHeader(header);
-        const labels = {
-            artist: "Artist Name",
-            vinyl: "Vinyl Name",
-            year: "Pressing Year",
-            myr: "MYR Price",
-            boughtPrice: "Bought Price (MYR)",
-            sweeLee: "Swee Lee (MYR)",
-            vinylVox: "Vinyl Vox (MYR)",
-            cover: "Cover"
-        };
-        return {
-            key,
-            label: labels[key] || header,
-            getValue: (record) => record[key],
-            isCover: key === "cover",
-            isMyr: ["myr", "boughtPrice", "sweeLee", "vinylVox"].includes(key)
-                || /\bMYR\b/i.test(header)
-        };
-    });
+    const dataColumns = headers
+        .filter((header) => window.recordsCsv.canonicalHeader(header) !== "notes")
+        .map((header) => {
+            const key = window.recordsCsv.canonicalHeader(header);
+            const labels = {
+                artist: "Artist Name",
+                vinyl: "Vinyl Name",
+                year: "Pressing Year",
+                myr: "MYR Price",
+                boughtPrice: "Bought Price (MYR)",
+                sweeLee: "Swee Lee (MYR)",
+                vinylVox: "Vinyl Vox (MYR)",
+                cover: "Cover"
+            };
+            return {
+                key,
+                label: labels[key] || header,
+                getValue: (record) => record[key],
+                isCover: key === "cover",
+                isMyr: ["myr", "boughtPrice", "sweeLee", "vinylVox"].includes(key)
+                    || /\bMYR\b/i.test(header)
+            };
+        });
 
     return dataColumns.concat([
         {

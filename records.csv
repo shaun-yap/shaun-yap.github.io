@@ -1,65 +1,65 @@
-"cover","artist","vinyl","year","myr","sweeLee","vinylVox","boughtPrice"
-"","Noah Kahan","Live from Fenway Park (EU Press)","2024",,,,"280"
-"","Noah Kahan","Stick Season (EU Press)","2023","280",,,
-"","Noah Kahan","Busyhead","2019","165",,,
-"","Noah Kahan","The Great Divide","2026",,,,
-"","Noah Kahan","Cape Elizabeth","2020",,,,
-"","Noah Kahan","I Was/I Am","2022",,,,
-"","Noah Kahan","Town Hall","2024",,,,
-"","Noah Kahan","The Great Divide: The Last Of The Bugs","2026",,,,
-"","Noah Kahan, Olivia Rodrigo","Stick Season/Lacy","2024",,,,
-"","Eason Chan","Stranger Under My Skin","2025","470",,,
-"","Arctic Monkeys","Favourite Worst Nightmare","2007","140",,,
-"","Arctic Monkeys","Whatever People Say I Am, That's What I'm Not","2006","140",,,
-"","Arctic Monkeys","AM","2013","140",,,
-"","Arctic Monkeys","<LOW> Suck It and See","2011","140",,,
-"","Arctic Monkeys","<LOW> Humbug","2009","150",,,
-"","Arctic Monkeys","<LOW> Tranquility Base Hotel And Casino","2018","150",,,
-"","Arctic Monkeys","<LOW> The Car","2022","160",,,
-"","Michael BublÃ©","Love","2018","130",,,
-"","Michael BublÃ©","Crazy Love","2009","150",,,
-"","Michael BublÃ©","Christmas","2011",,,,
-"","Michael BublÃ©","It's Time","2011",,,,
-"","Michael BublÃ©","Call Me irresponsible","2011","175",,,
-"","Frank Sinatra","Sinatra in Love","2014","110",,,
-"","Frank Sinatra","Ultimate Sinatra","2015","210",,,
-"","Chet Baker","Sings (Red Vinyl)","2026","130",,,
-"","John Coltrane","My Favourite Things","2026","190",,,
-"","Tate Mcrae","So Close To What???","2026","220",,,
-"","Raye","<HIGH> This Music May Contain Hope (Yellow Vinyl)","2026","205",,,
-"","Louis Armstrong","What A Wonderful World: The Great Satchmo Live","2015","115",,,
-"","Pray for the Wicked","Panic! At the Disco","2018","140",,,
-"","For You (Translucent Pink /Black Vinyl)","Selena Gomez","2026","245",,,
-"","Living Things (Red Smoke Vinyl)","Linkin Park","2026","165",,,
-"","A Thousand Suns","Linkin Park","2010","220",,,
-"","Meteora","Linkin Park","2023","210",,,
-"","Hybrid Theory","Linkin Park","2014","125",,,
-"","<HIGH> The Hunting Party (Light Blue Vinyl)","Linkin Park","2014","190",,,
-"","<HIGH> One More Light","Linkin Park","2017","160",,,
-"","Interstellar (Original Motion Picture Soundtrack)","Hans Zimmer","2014",,,,
-"","Christmas Essentials","Aretha Franklin","2026","120",,,
-"","Birdy","Birdy","2026","175",,,
-"","Damn","Kendrick Lamar","2026","245",,,
-"","Emails I Can't Send Fwd: (Deluxe Edition) (Bone Vinyl)","Sabrina Carpenter","2025","165",,,
-"","Short n' Sweet (Vintage Bottle Vinyl)","Sabrina Carpenter","2025","2024",,,
-"","Mans Best Friend (Blue Vinyl)","Sabrina Carpenter","2025","200",,,
-"","Guts (The Sky Is Green Edition) (EU Press)","Olivia Rodrigo","2026","190",,,
-"","Sour (Ego Crush Edition) (EU Press)","Olivia Rodrigo","2026","190",,,
-"","Laufey","A Matter Of Time - Timeless Blue","2025","210",,,
-"","Laufey","A Matter Of Time - Watercolor Vinyl","2026","235",,,
-"","Laufey","Bewitched the Goddess Edition","2024","225",,,
-"","Laufey","Bewitched","2023",,,,
-"","Laufey","A Very Laufey Holiday: The Santa Claus is Comin To Town (White Vinyl)","2025","105",,,
-"","Laufey","A Very Laufey Holiday (Any of the editions is fine, normal, red, green, or white vinyl)","2024",,,,
-"","Laufey","Typical of Me","2024","140",,,
-"","Laufey","Laufey with The Iceland Symphony Orchestra","2024",,,,
-"","Laufey","Everything I Know About Love","2023","150",,,
-"","Laufey, Norah Jones","Christmas With You","2023",,,,
-"","Ryuichi Sakamoto","Merry Christmas Mr. Lawrence","2024",,,,
-"","Michio Mamiya","Grave of the Fireflies","2022","170",,,
-"","Joe Hisaishi","A Symphonic Celebration: Music from the Studio Ghibli Films of Hayao Miyazaki","2025","270",,,
-"","Joe Hisaishi","Howl's Moving Castle: Image Symphonic Suite","2020","165",,,
-"","Joe Hisaishi","Spirited Away: Image Album","2020","210",,,
-"","Joe Hisaishi","The Wind Rises O.S.T.","2021","255",,,
-"","Joe Hisaishi","My Neighbor Totoro O.S.T.","2020","200",,,
-"","Joe Hisaish","Studio Ghibli: Mononoke & Chihiro Piano Collection","2026","305",,,
+"cover","artist","vinyl","year","myr","sweeLee","vinylVox","boughtPrice","notes"
+"","Noah Kahan","Live from Fenway Park (EU Press)","2024","","","","280",""
+"","Noah Kahan","Stick Season (EU Press)","2023","280","","","",""
+"","Noah Kahan","Busyhead","2019","165","","","",""
+"","Noah Kahan","The Great Divide","2026","","","","",""
+"","Noah Kahan","Cape Elizabeth","2020","","","","",""
+"","Noah Kahan","I Was/I Am","2022","","","","",""
+"","Noah Kahan","Town Hall","2024","","","","",""
+"","Noah Kahan","The Great Divide: The Last Of The Bugs","2026","","","","",""
+"","Noah Kahan, Olivia Rodrigo","Stick Season/Lacy","2024","","","","",""
+"","Eason Chan","Stranger Under My Skin","2025","470","","","",""
+"","Arctic Monkeys","Favourite Worst Nightmare","2007","140","","","",""
+"","Arctic Monkeys","Whatever People Say I Am, That's What I'm Not","2006","140","","","",""
+"","Arctic Monkeys","AM","2013","140","","","",""
+"","Arctic Monkeys","<LOW> Suck It and See","2011","140","","","",""
+"","Arctic Monkeys","<LOW> Humbug","2009","150","","","",""
+"","Arctic Monkeys","<LOW> Tranquility Base Hotel And Casino","2018","150","","","",""
+"","Arctic Monkeys","<LOW> The Car","2022","160","","","",""
+"","Michael BublÃ©","Love","2018","130","","","",""
+"","Michael BublÃ©","Crazy Love","2009","150","","","",""
+"","Michael BublÃ©","Christmas","2011","","","","",""
+"","Michael BublÃ©","It's Time","2011","","","","",""
+"","Michael BublÃ©","Call Me irresponsible","2011","175","","","",""
+"","Frank Sinatra","Sinatra in Love","2014","110","","","",""
+"","Frank Sinatra","Ultimate Sinatra","2015","210","","","",""
+"","Chet Baker","Sings (Red Vinyl)","2026","130","","","",""
+"","John Coltrane","My Favourite Things","2026","190","","","",""
+"","Tate Mcrae","So Close To What???","2026","220","","","",""
+"","Raye","<HIGH> This Music May Contain Hope (Yellow Vinyl)","2026","205","","","",""
+"","Louis Armstrong","What A Wonderful World: The Great Satchmo Live","2015","115","","","",""
+"","Pray for the Wicked","Panic! At the Disco","2018","140","","","",""
+"","For You (Translucent Pink /Black Vinyl)","Selena Gomez","2026","245","","","",""
+"","Living Things (Red Smoke Vinyl)","Linkin Park","2026","165","","","",""
+"","A Thousand Suns","Linkin Park","2010","220","","","",""
+"","Meteora","Linkin Park","2023","210","","","",""
+"","Hybrid Theory","Linkin Park","2014","125","","","",""
+"","<HIGH> The Hunting Party (Light Blue Vinyl)","Linkin Park","2014","190","","","",""
+"","<HIGH> One More Light","Linkin Park","2017","160","","","",""
+"","Interstellar (Original Motion Picture Soundtrack)","Hans Zimmer","2014","","","","",""
+"","Christmas Essentials","Aretha Franklin","2026","120","","","",""
+"","Birdy","Birdy","2026","175","","","",""
+"","Damn","Kendrick Lamar","2026","245","","","",""
+"","Emails I Can't Send Fwd: (Deluxe Edition) (Bone Vinyl)","Sabrina Carpenter","2025","165","","","",""
+"","Short n' Sweet (Vintage Bottle Vinyl)","Sabrina Carpenter","2025","2024","","","",""
+"","Mans Best Friend (Blue Vinyl)","Sabrina Carpenter","2025","200","","","",""
+"","Guts (The Sky Is Green Edition) (EU Press)","Olivia Rodrigo","2026","190","","","",""
+"","Sour (Ego Crush Edition) (EU Press)","Olivia Rodrigo","2026","190","","","",""
+"","Laufey","A Matter Of Time - Timeless Blue","2025","210","","","",""
+"","Laufey","A Matter Of Time - Watercolor Vinyl","2026","235","","","",""
+"","Laufey","Bewitched the Goddess Edition","2024","225","","","",""
+"","Laufey","Bewitched","2023","","","","",""
+"","Laufey","A Very Laufey Holiday: The Santa Claus is Comin To Town (White Vinyl)","2025","105","","","",""
+"","Laufey","A Very Laufey Holiday (Any of the editions is fine, normal, red, green, or white vinyl)","2024","","","","",""
+"","Laufey","Typical of Me","2024","140","","","",""
+"","Laufey","Laufey with The Iceland Symphony Orchestra","2024","","","","",""
+"","Laufey","Everything I Know About Love","2023","150","","","",""
+"","Laufey, Norah Jones","Christmas With You","2023","","","","",""
+"","Ryuichi Sakamoto","Merry Christmas Mr. Lawrence","2024","","","","",""
+"","Michio Mamiya","Grave of the Fireflies","2022","170","","","",""
+"","Joe Hisaishi","A Symphonic Celebration: Music from the Studio Ghibli Films of Hayao Miyazaki","2025","270","","","",""
+"","Joe Hisaishi","Howl's Moving Castle: Image Symphonic Suite","2020","165","","","",""
+"","Joe Hisaishi","Spirited Away: Image Album","2020","210","","","",""
+"","Joe Hisaishi","The Wind Rises O.S.T.","2021","255","","","",""
+"","Joe Hisaishi","My Neighbor Totoro O.S.T.","2020","200","","","",""
+"","Joe Hisaish","Studio Ghibli: Mononoke & Chihiro Piano Collection","2026","305","","","",""

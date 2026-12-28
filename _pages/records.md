@@ -9,6 +9,7 @@ Retailer prices are entered in MYR. The table shows the lowest and average avail
 Add optional cover filenames to the `cover` column; files are loaded from `images/recordcovers/`. If that column is blank or a local cover cannot be loaded, the table searches iTunes for artwork.
 Every CSV header is shown as a table column, so adding a column to `records.csv` requires no table-code changes.
 The `sweeLee` and `vinylVox` columns are the Swee Lee and Vinyl Vox MYR prices; blank cells or `null` mean unavailable. Add future retailer columns with a `(MYR)` suffix to include them in the retailer price summaries. The original `myr` price is retained separately with its existing JPY conversion.
+Use the `notes` column for private record details; it is retained in the CSV but not displayed in the table.
 
 <p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
 <p id="records-load-status" role="status" aria-live="polite">Loading records...</p>

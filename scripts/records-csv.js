@@ -16,7 +16,8 @@
         ["vinylvox", "vinylVox"],
         ["vinyl vox (myr)", "vinylVox"],
         ["cover", "cover"],
-        ["cover image", "cover"]
+        ["cover image", "cover"],
+        ["notes", "notes"]
     ]);
     const numericFields = new Set(["year", "myr", "boughtPrice", "sweeLee", "vinylVox"]);
 
