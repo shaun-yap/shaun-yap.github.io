@@ -55,20 +55,21 @@ function renderRecords() {
     sortedRecords.forEach(({ record }) => {
         const row = document.createElement("tr");
         const values = [
-            record.artist,
-            record.vinyl,
-            record.date,
-            myrFormatter.format(record.myr),
-            exchangeRate === null
+            ["Artist Name", record.artist],
+            ["Vinyl Name", record.vinyl],
+            ["Vinyl Pressing Date", record.date],
+            ["MYR Price", myrFormatter.format(record.myr)],
+            ["JPY Price", exchangeRate === null
                 ? "Unavailable"
-                : jpyFormatter.format(record.myr * exchangeRate),
-            record.boughtPrice === null
+                : jpyFormatter.format(record.myr * exchangeRate)],
+            ["Bought Price (MYR)", record.boughtPrice === null
                 ? "Unowned"
-                : myrFormatter.format(record.boughtPrice)
+                : myrFormatter.format(record.boughtPrice)]
         ];
 
-        values.forEach((value) => {
+        values.forEach(([label, value]) => {
             const cell = document.createElement("td");
+            cell.dataset.label = label;
             cell.textContent = value;
             row.append(cell);
         });
