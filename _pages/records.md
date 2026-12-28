@@ -32,11 +32,11 @@ The JPY prices are converted from MYR using the latest available exchange rate.
     overflow-x: auto;
   }
 
-  .records-table {
+  #records-table {
     width: 100%;
   }
 
-  .records-table th button {
+  #records-table th button {
     color: inherit;
     font: inherit;
     font-weight: 700;
@@ -47,29 +47,33 @@ The JPY prices are converted from MYR using the latest available exchange rate.
     text-align: left;
   }
 
-  .records-table th button:focus-visible {
+  #records-table th button:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
   }
 
-  @media screen and (max-width: 640px) {
+  @media screen and (max-width: 768px) {
     .records-table-container {
       overflow: visible;
     }
 
-    .records-table,
-    .records-table tbody,
-    .records-table tr,
-    .records-table td {
+    #records-table,
+    #records-table tbody,
+    #records-table tr,
+    #records-table td {
       display: block;
       width: 100%;
     }
 
-    .records-table thead {
+    #records-table {
+      overflow: visible;
+    }
+
+    #records-table thead {
       display: none;
     }
 
-    .records-table tbody tr {
+    #records-table tbody tr {
       box-sizing: border-box;
       margin: 0 0 1rem;
       padding: 0.5rem 1rem;
@@ -78,7 +82,7 @@ The JPY prices are converted from MYR using the latest available exchange rate.
       background: #fff;
     }
 
-    .records-table tbody td {
+    #records-table tbody td {
       display: grid;
       grid-template-columns: minmax(8.5rem, 42%) minmax(0, 1fr);
       gap: 0.75rem;
@@ -88,12 +92,12 @@ The JPY prices are converted from MYR using the latest available exchange rate.
       text-align: left;
     }
 
-    .records-table tbody td::before {
+    #records-table tbody td::before {
       content: attr(data-label);
       font-weight: 700;
     }
 
-    .records-table tbody td[colspan] {
+    #records-table tbody td[colspan] {
       display: block;
     }
   }
