@@ -30,6 +30,10 @@ function renderRecords() {
                 ? right.record.myr * exchangeRate
                 : right.record[sortKey];
 
+            if (leftValue === null || rightValue === null) {
+                if (leftValue === rightValue) return left.index - right.index;
+                return leftValue === null ? 1 : -1;
+            }
             if (leftValue < rightValue) return -sortDirection;
             if (leftValue > rightValue) return sortDirection;
             return left.index - right.index;
@@ -41,7 +45,7 @@ function renderRecords() {
     if (sortedRecords.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-        cell.colSpan = 5;
+        cell.colSpan = 7;
         cell.textContent = "No records added yet.";
         row.append(cell);
         tableBody.append(row);
@@ -53,11 +57,15 @@ function renderRecords() {
         const values = [
             record.artist,
             record.vinyl,
+            record.owned ? "Yes" : "No",
             record.date,
             myrFormatter.format(record.myr),
             exchangeRate === null
                 ? "Unavailable"
-                : jpyFormatter.format(record.myr * exchangeRate)
+                : jpyFormatter.format(record.myr * exchangeRate),
+            record.boughtPrice === null
+                ? "Not set"
+                : myrFormatter.format(record.boughtPrice)
         ];
 
         values.forEach((value) => {
@@ -98,11 +106,13 @@ async function loadRecords() {
             && typeof record === "object"
             && typeof record.artist === "string"
             && typeof record.vinyl === "string"
+            && typeof record.owned === "boolean"
             && typeof record.date === "string"
-            && Number.isFinite(record.myr);
+            && Number.isFinite(record.myr)
+            && (record.boughtPrice === null || Number.isFinite(record.boughtPrice));
 
         if (!Array.isArray(data) || !data.every(isValidRecord)) {
-            throw new Error("The records file must contain an array of records with artist, vinyl, date, and numeric myr fields.");
+            throw new Error("Each record must include artist, vinyl, owned, date, myr, and boughtPrice fields.");
         }
 
         records = data;

@@ -3,35 +3,45 @@
         "artist": "Laufey",
         "vinyl": "A Matter Of Time - Timeless Blue",
         "date": "2024-06-15",
-        "myr": 120
+        "myr": 120,
+        "owned": false,
+        "boughtPrice": null
     },
 
     {
         "artist": "Laufey",
         "vinyl": "Bewitched the Goddess Edition",
         "date": "2024-06-15",
-        "myr": 120
+        "myr": 120,
+        "owned": false,
+        "boughtPrice": null
     },
 
     {
         "artist": "Laufey",
         "vinyl": "Typical of Me",
         "date": "2024-06-15",
-        "myr": 120
+        "myr": 120,
+        "owned": false,
+        "boughtPrice": null
     },
 
     {
         "artist": "Laufey",
         "vinyl": "Everything I Know About Love",
         "date": "2024-06-15",
-        "myr": 120
+        "myr": 120,
+        "owned": false,
+        "boughtPrice": null
     },
 
     {
         "artist": "Ryuichi Sakamoto",
         "vinyl": "Merry Christmas Mr. Lawrence",
         "date": "2024-06-15",
-        "myr": 120
+        "myr": 120,
+        "owned": false,
+        "boughtPrice": null
     }
 
 ]
