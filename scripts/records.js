@@ -16,6 +16,10 @@ const jpyFormatter = new Intl.NumberFormat("ja-JP", {
     style: "currency",
     currency: "JPY"
 });
+const mobileVisibleColumnKeys = new Set([
+    "vinyl", "artist", "cover", "lowestMyr", "averageMyr", "lowestJpy", "averageJpy"
+]);
+const mobilePriceColumnKeys = new Set(["lowestMyr", "averageMyr", "lowestJpy", "averageJpy"]);
 
 let records = null;
 let headers = [];
@@ -113,6 +117,7 @@ function renderHeaders() {
     columns.forEach((column) => {
         const header = document.createElement("th");
         header.scope = "col";
+        header.dataset.columnKey = column.key;
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = column.label;
@@ -161,6 +166,8 @@ function displayValue(column, record) {
 function coverCell(record, label) {
     const cell = document.createElement("td");
     cell.dataset.label = label;
+    cell.dataset.columnKey = "cover";
+    cell.dataset.mobileVisible = "true";
     const cover = coverState.get(record);
     if (cover.url) {
         const image = document.createElement("img");
@@ -258,6 +265,12 @@ function renderRecords() {
             }
             const cell = document.createElement("td");
             cell.dataset.label = column.label;
+            cell.dataset.columnKey = column.key;
+            cell.dataset.mobileVisible = String(mobileVisibleColumnKeys.has(column.key));
+            if (mobilePriceColumnKeys.has(column.key)) {
+                const value = column.getValue(record);
+                cell.dataset.mobileEmpty = String(value === null || value === undefined);
+            }
             cell.textContent = displayValue(column, record);
             row.append(cell);
         });

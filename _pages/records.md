@@ -11,6 +11,7 @@ Every CSV header except `notes` is shown as a table column, so adding a column t
 The `sweeLee` and `vinylVox` columns are the Swee Lee and Vinyl Vox MYR prices; blank cells or `null` mean unavailable. Add future retailer columns with a `(MYR)` suffix to include them in the retailer price summaries. Legacy MYR prices have been migrated into the Swee Lee column.
 Use the `notes` column for private record details; it is retained in the CSV but not displayed in the table.
 Choose 10, 25, 50, or all entries per page. Sorting applies to the full record list and then displays the selected page size.
+Mobile cards show only the vinyl, artist, cover, and available lowest/average retailer price summaries with their JPY conversions.
 
 <p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
 <p id="records-load-status" role="status" aria-live="polite">Loading records...</p>
@@ -123,6 +124,8 @@ Choose 10, 25, 50, or all entries per page. Sorting applies to the full record l
 
     #records-table tbody tr {
       box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
       margin: 0 0 1rem;
       padding: 0.5rem 1rem;
       border: 1px solid #dce6f0;
@@ -156,6 +159,39 @@ Choose 10, 25, 50, or all entries per page. Sorting applies to the full record l
 
     #records-table tbody td[colspan] {
       display: block;
+    }
+
+    #records-table tbody td:not([data-mobile-visible="true"]):not([colspan]),
+    #records-table tbody td[data-mobile-empty="true"] {
+      display: none;
+    }
+
+    #records-table tbody td[data-column-key="vinyl"] {
+      order: 1;
+    }
+
+    #records-table tbody td[data-column-key="artist"] {
+      order: 2;
+    }
+
+    #records-table tbody td[data-column-key="cover"] {
+      order: 3;
+    }
+
+    #records-table tbody td[data-column-key="lowestMyr"] {
+      order: 4;
+    }
+
+    #records-table tbody td[data-column-key="averageMyr"] {
+      order: 5;
+    }
+
+    #records-table tbody td[data-column-key="lowestJpy"] {
+      order: 6;
+    }
+
+    #records-table tbody td[data-column-key="averageJpy"] {
+      order: 7;
     }
 
     .record-cover {
