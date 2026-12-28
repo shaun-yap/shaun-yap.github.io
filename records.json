@@ -6,6 +6,7 @@
     "myr": null,
     "boughtPrice": 280
   },
+
   {
     "artist": "Noah Kahan",
     "vinyl": "Stick Season (EU Press)",
@@ -13,6 +14,7 @@
     "myr": 280,
     "boughtPrice": null
   },
+
   {
     "artist": "Noah Kahan",
     "vinyl": "Busyhead",
@@ -20,6 +22,65 @@
     "myr": 165,
     "boughtPrice": null
   },
+  
+  {
+    "artist": "Noah Kahan",
+    "vinyl": "The Great Divide",
+    "year": 2026,
+    "myr": null,
+    "boughtPrice": null
+  },
+
+  {
+    "artist": "Noah Kahan",
+    "vinyl": "Cape Elizabeth",
+    "year": 2020,
+    "myr": null,
+    "boughtPrice": null
+  },
+  
+  {
+    "artist": "Noah Kahan",
+    "vinyl": "I Was/I Am",
+    "year": 2022,
+    "myr": null,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Noah Kahan",
+    "vinyl": "Town Hall",
+    "year": 2024,
+    "myr": null,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Noah Kahan",
+    "vinyl": "The Great Divide: The Last Of The Bugs",
+    "year": 2026,
+    "myr": null,
+    "boughtPrice": null
+  },
+    
+  {
+    "artist": "Noah Kahan, Olivia Rodrigo",
+    "vinyl": "Stick Season/Lacy",
+    "year": 2024,
+    "myr": null,
+    "boughtPrice": null
+  },
+
+
+    
+  {
+    "artist": "Eason Chan",
+    "vinyl": "Stranger Under My Skin",
+    "year": 2025,
+    "myr": 470,
+    "boughtPrice": null
+  },
+
   {
     "artist": "Laufey",
     "vinyl": "A Matter Of Time - Timeless Blue",
@@ -27,6 +88,7 @@
     "myr": 210,
     "boughtPrice": null
   },
+
   {
     "artist": "Laufey",
     "vinyl": "A Matter Of Time - Watercolor Vinyl",
@@ -34,6 +96,7 @@
     "myr": 235,
     "boughtPrice": null
   },
+
   {
     "artist": "Laufey",
     "vinyl": "Bewitched the Goddess Edition",
@@ -41,6 +104,15 @@
     "myr": 225,
     "boughtPrice": null
   },
+    
+  {
+    "artist": "Laufey",
+    "vinyl": "Bewitched",
+    "year": 2023,
+    "myr": null,
+    "boughtPrice": null
+  },
+
   {
     "artist": "Laufey",
     "vinyl": "A Very Laufey Holiday: The Santa Claus is Comin To Town (White Vinyl)",
@@ -48,6 +120,15 @@
     "myr": 105,
     "boughtPrice": null
   },
+    
+  {
+    "artist": "Laufey",
+    "vinyl": "A Very Laufey Holiday (Any of the editions is fine, normal, red, green, or white vinyl)",
+    "year": 2024,
+    "myr": null,
+    "boughtPrice": null
+  },
+
   {
     "artist": "Laufey",
     "vinyl": "Typical of Me",
@@ -55,6 +136,15 @@
     "myr": 140,
     "boughtPrice": null
   },
+
+  {
+    "artist": "Laufey",
+    "vinyl": "Laufey with The Iceland Symphony Orchestra",
+    "year": 2024,
+    "myr": null,
+    "boughtPrice": null
+  },
+
   {
     "artist": "Laufey",
     "vinyl": "Everything I Know About Love",
@@ -62,13 +152,27 @@
     "myr": 150,
     "boughtPrice": null
   },
+
+  {
+    "artist": "Laufey, Norah Jones",
+    "vinyl": "Christmas With You",
+    "year": 2023,
+    "myr": null,
+    "boughtPrice": null
+  },
+
+
+
   {
     "artist": "Ryuichi Sakamoto",
     "vinyl": "Merry Christmas Mr. Lawrence",
     "year": 2024,
-    "myr": 120,
+    "myr": null,
     "boughtPrice": null
   },
+
+
+
   {
     "artist": "Michio Mamiya",
     "vinyl": "Grave of the Fireflies",
@@ -76,6 +180,9 @@
     "myr": 170,
     "boughtPrice": null
   },
+
+
+
   {
     "artist": "Joe Hisaishi",
     "vinyl": "A Symphonic Celebration: Music from the Studio Ghibli Films of Hayao Miyazaki",
@@ -83,6 +190,7 @@
     "myr": 270,
     "boughtPrice": null
   },
+
   {
     "artist": "Joe Hisaishi",
     "vinyl": "Howl's Moving Castle: Image Symphonic Suite",
@@ -90,6 +198,7 @@
     "myr": 165,
     "boughtPrice": null
   },
+
   {
     "artist": "Joe Hisaishi",
     "vinyl": "Spirited Away: Image Album",
@@ -97,6 +206,7 @@
     "myr": 210,
     "boughtPrice": null
   },
+
   {
     "artist": "Joe Hisaishi",
     "vinyl": "The Wind Rises O.S.T.",
@@ -104,6 +214,7 @@
     "myr": 255,
     "boughtPrice": null
   },
+  
   {
     "artist": "Joe Hisaishi",
     "vinyl": "My Neighbor Totoro O.S.T.",
@@ -111,6 +222,7 @@
     "myr": 200,
     "boughtPrice": null
   },
+
   {
     "artist": "Joe Hisaish",
     "vinyl": "Studio Ghibli: Mononoke & Chihiro Piano Collection",
