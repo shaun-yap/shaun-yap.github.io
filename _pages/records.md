@@ -5,26 +5,18 @@ permalink: "/records/"
 
 # Vinyl Records
 
-The JPY prices are converted from MYR using the latest available exchange rate.
-Cover thumbnails use the closest album-art match found for the artist and vinyl name; they may not match the exact pressing.
+Retailer prices are entered in MYR. The table shows the lowest and average available retailer price, with both converted to JPY using the latest available exchange rate.
+Add optional cover filenames to the `cover` column; files are loaded from `images/recordcovers/`. If that column is blank or a local cover cannot be loaded, the table searches iTunes for artwork.
+Every CSV header is shown as a table column, so adding a column to `records.csv` requires no table-code changes.
+The `sweeLee` and `vinylVox` columns are the Swee Lee and Vinyl Vox MYR prices; blank cells or `null` mean unavailable. Add future retailer columns with a `(MYR)` suffix to include them in the retailer price summaries. The original `myr` price is retained separately with its existing JPY conversion.
 
 <p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
 <p id="records-load-status" role="status" aria-live="polite">Loading records...</p>
 <p id="cover-art-status" role="status" aria-live="polite">Searching for album cover art...</p>
 
 <div class="records-table-container">
-  <table id="records-table" class="records-table" data-records-url="{{ '/records.json' | relative_url }}">
-    <thead>
-      <tr>
-        <th scope="col">Cover</th>
-        <th scope="col"><button type="button" data-sort="artist">Artist Name</button></th>
-        <th scope="col"><button type="button" data-sort="vinyl">Vinyl Name</button></th>
-        <th scope="col"><button type="button" data-sort="year">Pressing Year</button></th>
-        <th scope="col"><button type="button" data-sort="myr">MYR Price</button></th>
-        <th scope="col"><button type="button" data-sort="jpy">JPY Price</button></th>
-        <th scope="col"><button type="button" data-sort="boughtPrice">Bought Price (MYR)</button></th>
-      </tr>
-    </thead>
+  <table id="records-table" class="records-table" data-records-url="{{ '/records.csv' | relative_url }}" data-cover-base-url="{{ '/images/recordcovers/' | relative_url }}">
+    <thead id="records-table-head"></thead>
     <tbody id="records-table-body"></tbody>
   </table>
 </div>
@@ -123,5 +115,6 @@ Cover thumbnails use the closest album-art match found for the artist and vinyl 
   }
 </style>
 
+<script src="{{ '/scripts/records-csv.js' | relative_url }}"></script>
 <script src="{{ '/scripts/itunes-catalog.js' | relative_url }}"></script>
 <script src="{{ '/scripts/records.js' | relative_url }}"></script>
