@@ -48,10 +48,11 @@ function retailerPriceSummary(record) {
     if (prices.length === 0) return { lowest: null, average: null };
     return {
         lowest: Math.min(...prices),
-        average: prices.reduce((sum, price) => sum + price, 0) / prices.length
+        average: prices.length >= 2
+            ? prices.reduce((sum, price) => sum + price, 0) / prices.length
+            : null
     };
 }
-
 function columnDefinitions() {
     const dataColumns = headers
         .filter((header) => window.recordsCsv.canonicalHeader(header) !== "notes")
