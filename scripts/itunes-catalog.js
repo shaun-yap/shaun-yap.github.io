@@ -4,8 +4,12 @@
     const pendingSearches = new Map();
     const ignoredWords = new Set([
         "a", "an", "and", "of", "the", "for", "to", "in", "on",
-        "edition", "deluxe", "version", "vinyl"
+        "edition", "deluxe", "version", "vinyl", "high", "low"
     ]);
+
+    function removeQualityTags(value) {
+        return value.replace(/<(?:HIGH|LOW)>/gi, "").trim();
+    }
 
     function searchTokens(value) {
         return value
@@ -95,14 +99,16 @@
     }
 
     async function searchAlbums(artist, title) {
-        const mainTitle = title.split(/\s+[—–-]\s+/)[0].trim();
-        const titleVariants = [...new Set([title.trim(), mainTitle])];
+        const searchArtist = removeQualityTags(artist);
+        const searchTitle = removeQualityTags(title);
+        const mainTitle = searchTitle.split(/\s+[—–-]\s+/)[0].trim();
+        const titleVariants = [...new Set([searchTitle, mainTitle])];
 
         for (const titleVariant of titleVariants) {
-            const results = await fetchAlbums(`${artist} ${titleVariant}`);
+            const results = await fetchAlbums(`${searchArtist} ${titleVariant}`);
             const ranked = results
                 .map((result) => {
-                    const artistMatch = tokenMatchRatio(artist, result.artistName);
+                    const artistMatch = tokenMatchRatio(searchArtist, result.artistName);
                     const titleMatch = tokenMatchRatio(titleVariant, result.collectionName);
                     return {
                         ...result,
@@ -121,7 +127,7 @@
     }
 
     async function searchCatalog(query) {
-        return fetchAlbums(query.trim());
+        return fetchAlbums(removeQualityTags(query));
     }
 
     window.itunesCatalog = { searchAlbums, searchCatalog };
