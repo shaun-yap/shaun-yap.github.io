@@ -1,8 +1,15 @@
 [
-  {
-    "artist": "Example Artist",
-    "vinyl": "Example Album",
-    "date": "2024-06-15",
-    "myr": 120
-  }
+    {
+        "artist": "Example Artist",
+        "vinyl": "Example Album",
+        "date": "2024-06-15",
+        "myr": 120
+    },
+
+    {
+        "artist": "Example Artist",
+        "vinyl": "Example Album",
+        "date": "2024-06-15",
+        "myr": 120
+    }
 ]
