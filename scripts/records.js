@@ -24,12 +24,16 @@ function renderRecords() {
 
     if (sortKey) {
         sortedRecords.sort((left, right) => {
-            const leftValue = sortKey === "jpy"
-                ? left.record.myr * exchangeRate
-                : left.record[sortKey];
-            const rightValue = sortKey === "jpy"
-                ? right.record.myr * exchangeRate
-                : right.record[sortKey];
+            const getSortValue = (record) => {
+                if (sortKey === "jpy") {
+                    return record.myr === null || exchangeRate === null
+                        ? null
+                        : record.myr * exchangeRate;
+                }
+                return record[sortKey];
+            };
+            const leftValue = getSortValue(left.record);
+            const rightValue = getSortValue(right.record);
 
             if (leftValue === null || rightValue === null) {
                 if (leftValue === rightValue) return left.index - right.index;
@@ -74,10 +78,14 @@ function renderRecords() {
             ["Artist Name", record.artist],
             ["Vinyl Name", record.vinyl],
             ["Vinyl Pressing Year", record.year],
-            ["MYR Price", myrFormatter.format(record.myr)],
-            ["JPY Price", exchangeRate === null
-                ? "Unavailable"
-                : jpyFormatter.format(record.myr * exchangeRate)],
+            ["MYR Price", record.myr === null
+                ? "Not set"
+                : myrFormatter.format(record.myr)],
+            ["JPY Price", record.myr === null
+                ? "Not set"
+                : exchangeRate === null
+                    ? "Unavailable"
+                    : jpyFormatter.format(record.myr * exchangeRate)],
             ["Bought Price (MYR)", record.boughtPrice === null
                 ? "Unowned"
                 : myrFormatter.format(record.boughtPrice)]
@@ -123,11 +131,11 @@ async function loadRecords() {
             && typeof record.artist === "string"
             && typeof record.vinyl === "string"
             && Number.isInteger(record.year)
-            && Number.isFinite(record.myr)
+            && (record.myr === null || Number.isFinite(record.myr))
             && (record.boughtPrice === null || Number.isFinite(record.boughtPrice));
 
         if (!Array.isArray(data) || !data.every(isValidRecord)) {
-            throw new Error("Each record must include artist, vinyl, date, myr, and boughtPrice fields.");
+            throw new Error("Each record must include artist, vinyl, year, myr, and boughtPrice fields.");
         }
 
         records = data;
