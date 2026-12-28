@@ -57,7 +57,6 @@ function columnDefinitions() {
                 artist: "Artist Name",
                 vinyl: "Vinyl Name",
                 year: "Pressing Year",
-                myr: "MYR Price",
                 boughtPrice: "Bought Price (MYR)",
                 sweeLee: "Swee Lee (MYR)",
                 vinylVox: "Vinyl Vox (MYR)",
@@ -69,7 +68,7 @@ function columnDefinitions() {
                 label: labels[key] || header,
                 getValue: (record) => record[key],
                 isCover: key === "cover",
-                isMyr: ["myr", "boughtPrice", "sweeLee", "vinylVox"].includes(key)
+                isMyr: ["boughtPrice", "sweeLee", "vinylVox"].includes(key)
                     || /\bMYR\b/i.test(header)
             };
         });
@@ -103,15 +102,6 @@ function columnDefinitions() {
                 const price = retailerPriceSummary(record).average;
                 return price === null || exchangeRate === null ? null : price * exchangeRate;
             },
-            format: jpyFormatter
-        },
-        {
-            key: "myrJpy",
-            label: "JPY Price (MYR Price)",
-            getValue: (record) =>
-                !Number.isFinite(record.myr) || exchangeRate === null
-                    ? null
-                    : record.myr * exchangeRate,
             format: jpyFormatter
         }
     ]);

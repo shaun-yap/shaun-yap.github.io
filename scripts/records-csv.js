@@ -7,8 +7,6 @@
         ["album", "vinyl"],
         ["year", "year"],
         ["pressing year", "year"],
-        ["myr", "myr"],
-        ["myr price", "myr"],
         ["boughtprice", "boughtPrice"],
         ["bought price (myr)", "boughtPrice"],
         ["sweelee", "sweeLee"],
@@ -19,7 +17,7 @@
         ["cover image", "cover"],
         ["notes", "notes"]
     ]);
-    const numericFields = new Set(["year", "myr", "boughtPrice", "sweeLee", "vinylVox"]);
+    const numericFields = new Set(["year", "boughtPrice", "sweeLee", "vinylVox"]);
 
     function canonicalHeader(header) {
         const normalized = header.trim().toLowerCase();
