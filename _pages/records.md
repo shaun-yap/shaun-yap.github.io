@@ -8,9 +8,10 @@ permalink: "/records/"
 The JPY prices are converted from MYR using the latest available exchange rate.
 
 <p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
+<p id="records-load-status" role="status" aria-live="polite">Loading records...</p>
 
 <div style="overflow-x: auto;">
-  <table id="records-table">
+  <table id="records-table" data-records-url="{{ '/records.json' | relative_url }}">
     <thead>
       <tr>
         <th scope="col"><button type="button" data-sort="artist">Artist Name</button></th>

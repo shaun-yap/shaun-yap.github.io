@@ -1,8 +1,7 @@
-const records = [];
-
 const tableBody = document.getElementById("records-table-body");
 const table = document.getElementById("records-table");
 const status = document.getElementById("exchange-rate-status");
+const recordsStatus = document.getElementById("records-load-status");
 const myrFormatter = new Intl.NumberFormat("en-MY", {
     style: "currency",
     currency: "MYR"
@@ -12,11 +11,14 @@ const jpyFormatter = new Intl.NumberFormat("ja-JP", {
     currency: "JPY"
 });
 
+let records = null;
 let exchangeRate = null;
 let sortKey = null;
 let sortDirection = 1;
 
 function renderRecords() {
+    if (records === null) return;
+
     const sortedRecords = records.map((record, index) => ({ record, index }));
 
     if (sortKey) {
@@ -84,6 +86,36 @@ table.querySelectorAll("button[data-sort]").forEach((button) => {
     });
 });
 
+async function loadRecords() {
+    try {
+        const response = await fetch(table.dataset.recordsUrl);
+        if (!response.ok) {
+            throw new Error(`Records request failed (${response.status}).`);
+        }
+
+        const data = await response.json();
+        const isValidRecord = (record) => record !== null
+            && typeof record === "object"
+            && typeof record.artist === "string"
+            && typeof record.vinyl === "string"
+            && typeof record.date === "string"
+            && Number.isFinite(record.myr);
+
+        if (!Array.isArray(data) || !data.every(isValidRecord)) {
+            throw new Error("The records file must contain an array of records with artist, vinyl, date, and numeric myr fields.");
+        }
+
+        records = data;
+        recordsStatus.textContent = records.length
+            ? `${records.length} record${records.length === 1 ? "" : "s"} loaded from records.json.`
+            : "No records added yet. Add entries to records.json.";
+        renderRecords();
+    } catch (error) {
+        console.error("Unable to load records from records.json.", error);
+        recordsStatus.textContent = "Unable to load records.json. Check that it contains a valid JSON array.";
+    }
+}
+
 async function loadExchangeRate() {
     try {
         const response = await fetch("https://open.er-api.com/v6/latest/MYR");
@@ -107,5 +139,5 @@ async function loadExchangeRate() {
     }
 }
 
-renderRecords();
+loadRecords();
 loadExchangeRate();
