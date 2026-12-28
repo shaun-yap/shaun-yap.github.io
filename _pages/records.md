@@ -1,6 +1,6 @@
 ---
 title: "Vinyl Records"
-permalink: "/recordslist/"
+permalink: "/records/"
 ---
 
 # Vinyl Records
