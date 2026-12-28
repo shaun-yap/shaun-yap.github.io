@@ -102,33 +102,60 @@ Choose 10, 25, 50, or all entries per page. Sorting applies to the full record l
 
   @media screen and (max-width: 768px) {
     .records-table-container {
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: visible;
+    }
+
+    #records-table,
+    #records-table tbody,
+    #records-table tr,
+    #records-table td {
+      display: block;
+      width: 100%;
     }
 
     #records-table {
-      display: table;
-      width: max-content;
-      min-width: 100%;
+      overflow: visible;
+    }
+
+    #records-table thead {
+      display: none;
+    }
+
+    #records-table tbody tr {
+      box-sizing: border-box;
+      margin: 0 0 1rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid #dce6f0;
+      border-radius: 0.5rem;
+      background: #fff;
     }
 
     #records-table tbody td {
-      display: table-cell;
-      padding-right: 0.25rem;
-      padding-left: 0.25rem;
+      display: grid;
+      grid-template-columns: minmax(8.5rem, 42%) minmax(0, 1fr);
+      gap: 0.75rem;
+      height: auto;
+      max-height: none;
+      padding: 0.5rem 0;
+      border: 0;
+      overflow: visible;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+      text-align: left;
+      white-space: normal;
     }
 
-    #records-table tbody tr.record-has-cover td {
-      height: 5rem;
-      max-height: 5rem;
+    #records-table tbody td:first-child {
+      display: grid;
     }
 
     #records-table tbody td::before {
-      content: none;
+      content: attr(data-label);
+      font-weight: 700;
     }
 
     #records-table tbody td[colspan] {
-      display: table-cell;
+      display: block;
     }
 
     .record-cover {
