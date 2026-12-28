@@ -4,6 +4,10 @@ const table = document.getElementById("records-table");
 const status = document.getElementById("exchange-rate-status");
 const recordsStatus = document.getElementById("records-load-status");
 const coverArtStatus = document.getElementById("cover-art-status");
+const pageSizeSelect = document.getElementById("records-page-size");
+const previousPageButton = document.getElementById("records-previous-page");
+const nextPageButton = document.getElementById("records-next-page");
+const paginationStatus = document.getElementById("records-pagination-status");
 const myrFormatter = new Intl.NumberFormat("en-MY", {
     style: "currency",
     currency: "MYR"
@@ -19,6 +23,7 @@ let columns = [];
 let exchangeRate = null;
 let sortKey = null;
 let sortDirection = 1;
+let currentPage = 1;
 let failedCoverSearches = 0;
 const coverState = new WeakMap();
 
@@ -130,6 +135,7 @@ function renderHeaders() {
         button.addEventListener("click", () => {
             sortDirection = sortKey === column.key ? -sortDirection : 1;
             sortKey = column.key;
+            currentPage = 1;
             tableHead.querySelectorAll("th").forEach((item) => {
                 item.removeAttribute("aria-sort");
             });
@@ -224,6 +230,22 @@ function renderRecords() {
         });
     }
 
+    const pageSize = pageSizeSelect.value === "all" ? Infinity : Number(pageSizeSelect.value);
+    const pageCount = Number.isFinite(pageSize)
+        ? Math.max(1, Math.ceil(sortedRecords.length / pageSize))
+        : 1;
+    currentPage = Math.min(currentPage, pageCount);
+    const startIndex = Number.isFinite(pageSize) ? (currentPage - 1) * pageSize : 0;
+    const pageRecords = Number.isFinite(pageSize)
+        ? sortedRecords.slice(startIndex, startIndex + pageSize)
+        : sortedRecords;
+
+    previousPageButton.disabled = currentPage <= 1 || sortedRecords.length === 0;
+    nextPageButton.disabled = currentPage >= pageCount || sortedRecords.length === 0;
+    paginationStatus.textContent = sortedRecords.length
+        ? `Showing ${startIndex + 1}-${startIndex + pageRecords.length} of ${sortedRecords.length} entries (page ${currentPage} of ${pageCount}).`
+        : "Showing 0 of 0 entries.";
+
     tableBody.replaceChildren();
     if (sortedRecords.length === 0) {
         const row = document.createElement("tr");
@@ -235,7 +257,7 @@ function renderRecords() {
         return;
     }
 
-    sortedRecords.forEach(({ record }) => {
+    pageRecords.forEach(({ record }) => {
         const row = document.createElement("tr");
         columns.forEach((column) => {
             if (column.isCover) {
@@ -250,6 +272,21 @@ function renderRecords() {
         tableBody.append(row);
     });
 }
+
+pageSizeSelect.addEventListener("change", () => {
+    currentPage = 1;
+    renderRecords();
+});
+
+previousPageButton.addEventListener("click", () => {
+    currentPage = Math.max(1, currentPage - 1);
+    renderRecords();
+});
+
+nextPageButton.addEventListener("click", () => {
+    currentPage += 1;
+    renderRecords();
+});
 
 function resolveCoverUrl(record) {
     if (typeof record.cover !== "string" || !record.cover.trim()) return null;
@@ -284,6 +321,7 @@ async function loadRecords() {
     } catch (error) {
         console.error("Unable to load records from records.csv.", error);
         recordsStatus.textContent = `Unable to load records.csv: ${error.message}`;
+        paginationStatus.textContent = "Unable to display records.";
     }
 }
 

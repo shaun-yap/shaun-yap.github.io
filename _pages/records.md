@@ -10,10 +10,24 @@ Add optional cover filenames to the `cover` column; files are loaded from `image
 Every CSV header is shown as a table column, so adding a column to `records.csv` requires no table-code changes.
 The `sweeLee` and `vinylVox` columns are the Swee Lee and Vinyl Vox MYR prices; blank cells or `null` mean unavailable. Add future retailer columns with a `(MYR)` suffix to include them in the retailer price summaries. The original `myr` price is retained separately with its existing JPY conversion.
 Use the `notes` column for private record details; it is retained in the CSV but not displayed in the table.
+Choose 10, 25, 50, or all entries per page. Sorting applies to the full record list and then displays the selected page size.
 
 <p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
 <p id="records-load-status" role="status" aria-live="polite">Loading records...</p>
 <p id="cover-art-status" role="status" aria-live="polite">Searching for album cover art...</p>
+
+<div class="records-pagination">
+  <label for="records-page-size">Entries per page</label>
+  <select id="records-page-size">
+    <option value="10" selected>10</option>
+    <option value="25">25</option>
+    <option value="50">50</option>
+    <option value="all">All</option>
+  </select>
+  <button id="records-previous-page" type="button" disabled>Previous</button>
+  <button id="records-next-page" type="button" disabled>Next</button>
+  <p id="records-pagination-status" role="status" aria-live="polite">Loading records...</p>
+</div>
 
 <div class="records-table-container">
   <table id="records-table" class="records-table" data-records-url="{{ '/records.csv' | relative_url }}" data-cover-base-url="{{ '/images/recordcovers/' | relative_url }}">
@@ -30,6 +44,19 @@ Use the `notes` column for private record details; it is retained in the CSV but
 
   #records-table {
     width: 100%;
+  }
+
+  .records-pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+
+  .records-pagination p {
+    flex-basis: 100%;
+    margin: 0;
   }
 
   .record-cover {
