@@ -1,0 +1,27 @@
+---
+title: "Vinyl Records"
+permalink: "/recordslist/"
+---
+
+# Vinyl Records
+
+The JPY prices are converted from MYR using the latest available exchange rate.
+
+<p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
+
+<div style="overflow-x: auto;">
+  <table id="records-table">
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" data-sort="artist">Artist Name</button></th>
+        <th scope="col"><button type="button" data-sort="vinyl">Vinyl Name</button></th>
+        <th scope="col"><button type="button" data-sort="date">Vinyl Pressing Date</button></th>
+        <th scope="col"><button type="button" data-sort="myr">MYR Price</button></th>
+        <th scope="col"><button type="button" data-sort="jpy">JPY Price</button></th>
+      </tr>
+    </thead>
+    <tbody id="records-table-body"></tbody>
+  </table>
+</div>
+
+<script src="{{ '/scripts/records.js' | relative_url }}"></script>
