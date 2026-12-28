@@ -16,7 +16,6 @@ The JPY prices are converted from MYR using the latest available exchange rate.
       <tr>
         <th scope="col"><button type="button" data-sort="artist">Artist Name</button></th>
         <th scope="col"><button type="button" data-sort="vinyl">Vinyl Name</button></th>
-        <th scope="col"><button type="button" data-sort="owned">Owned</button></th>
         <th scope="col"><button type="button" data-sort="date">Vinyl Pressing Date</button></th>
         <th scope="col"><button type="button" data-sort="myr">MYR Price</button></th>
         <th scope="col"><button type="button" data-sort="jpy">JPY Price</button></th>
