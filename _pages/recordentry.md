@@ -7,9 +7,18 @@ permalink: "/recordentry/"
 
 Search iTunes for a matching album cover, add the record, then download an updated `records.json`. Replace the existing file in the repository and publish the site to make the new records visible to everyone.
 
-<p>iTunes searches are cached in this browser for 30 days. A selected cover URL is saved with the record, so the records page won't need to search for that cover again. Swee Lee's search is opened separately because its catalog endpoint does not allow browser-based API requests.</p>
+<p>Search by artist or album name, then select a result to fill artist, vinyl name, and the catalog release year.\
+Uses iTunes API, which maxes out around 20 API calls per minute per IP. iTunes does not identify the exact vinyl pressing year, so verify that year.\
+Prices remain manual because I can't be arsed to implement APIs, I barely know what I'm doing.</p>
 
 <form id="record-entry-form" data-records-url="{{ '/records.json' | relative_url }}" novalidate>
+  <div class="record-catalog-search">
+    <label for="entry-catalog-query">Search iTunes by artist or album</label>
+    <div>
+      <input id="entry-catalog-query" name="catalogQuery" type="search">
+      <button id="search-catalog-button" type="button">Search iTunes</button>
+    </div>
+  </div>
   <div class="record-entry-fields">
     <label>
       Artist
@@ -32,7 +41,6 @@ Search iTunes for a matching album cover, add the record, then download an updat
       <input id="entry-bought-price" name="boughtPrice" type="number" min="0" step="0.01">
     </label>
   </div>
-  <button id="search-catalog-button" type="submit">Search iTunes</button>
   <button id="add-record-button" type="button" disabled>Add record</button>
 </form>
 
@@ -51,6 +59,29 @@ Search iTunes for a matching album cover, add the record, then download an updat
 </section>
 
 <style>
+  .record-catalog-search {
+    margin-bottom: 1.25rem;
+  }
+
+  .record-catalog-search > label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  .record-catalog-search > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .record-catalog-search input {
+    flex: 1 1 15rem;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0.5rem;
+  }
+
   .record-entry-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));

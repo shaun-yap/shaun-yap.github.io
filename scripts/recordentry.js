@@ -2,6 +2,7 @@ const form = document.getElementById("record-entry-form");
 const artistInput = document.getElementById("entry-artist");
 const vinylInput = document.getElementById("entry-vinyl");
 const yearInput = document.getElementById("entry-year");
+const catalogQueryInput = document.getElementById("entry-catalog-query");
 const myrInput = document.getElementById("entry-myr");
 const boughtPriceInput = document.getElementById("entry-bought-price");
 const searchButton = document.getElementById("search-catalog-button");
@@ -111,14 +112,19 @@ function clearSelectedCover() {
 
 artistInput.addEventListener("input", clearSelectedCover);
 vinylInput.addEventListener("input", clearSelectedCover);
-
-form.addEventListener("submit", async (event) => {
+catalogQueryInput.addEventListener("input", clearSelectedCover);
+form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const artist = artistInput.value.trim();
-    const vinyl = vinylInput.value.trim();
-    if (!artist || !vinyl) return;
+});
 
-    const query = `${artist} ${vinyl}`;
+searchButton.addEventListener("click", async () => {
+    const query = catalogQueryInput.value.trim();
+    if (!query) {
+        entryStatus.textContent = "Enter an artist or album name to search.";
+        catalogQueryInput.focus();
+        return;
+    }
+
     sweeleeLink.href = `https://www.sweelee.com.my/search?q=${encodeURIComponent(query)}`;
     sweeleeContainer.hidden = false;
     searchResults.replaceChildren();
@@ -127,7 +133,7 @@ form.addEventListener("submit", async (event) => {
     entryStatus.textContent = "Searching the iTunes album catalog...";
 
     try {
-        const results = await window.itunesCatalog.searchAlbums(artist, vinyl);
+        const results = await window.itunesCatalog.searchCatalog(query);
         if (results.length === 0) {
             entryStatus.textContent = "No close iTunes album matches found. You can try the Swee Lee search link.";
             return;
@@ -147,7 +153,8 @@ form.addEventListener("submit", async (event) => {
             option.append(image);
 
             const text = document.createElement("span");
-            text.textContent = `${result.collectionName} — ${result.artistName}`;
+            const resultYear = result.releaseDate.match(/^(\d{4})/);
+            text.textContent = `${result.collectionName} — ${result.artistName}${resultYear ? ` (${resultYear[1]})` : ""}`;
             option.append(text);
 
             option.addEventListener("click", () => {
@@ -156,18 +163,31 @@ form.addEventListener("submit", async (event) => {
                 });
                 option.setAttribute("aria-pressed", "true");
                 selectedCoverUrl = artworkUrl(result);
-                entryStatus.textContent = `Selected cover: ${result.collectionName}.`;
+                artistInput.value = result.artistName;
+                vinylInput.value = result.collectionName;
+                const releaseYear = result.releaseDate.match(/^(\d{4})/);
+                yearInput.value = releaseYear ? releaseYear[1] : "";
+                entryStatus.textContent = releaseYear
+                    ? `Filled artist, vinyl name, and catalog release year from "${result.collectionName}". Verify the year; MYR and bought prices were left unchanged.`
+                    : `Filled artist and vinyl name from "${result.collectionName}". iTunes had no release year; MYR and bought prices were left unchanged.`;
             });
 
             searchResults.append(option);
         });
 
-        entryStatus.textContent = `${results.length} close iTunes match${results.length === 1 ? "" : "es"} found. Select a cover, or add the record without one.`;
+        entryStatus.textContent = `${results.length} iTunes result${results.length === 1 ? "" : "s"} found. Select a result to fill the record details.`;
     } catch (error) {
         console.error("Unable to search the iTunes catalog.", error);
         entryStatus.textContent = "The iTunes search failed. Try again later or use the Swee Lee search link.";
     } finally {
         searchButton.disabled = false;
+    }
+});
+
+catalogQueryInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        searchButton.click();
     }
 });
 

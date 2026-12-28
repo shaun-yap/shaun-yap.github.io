@@ -120,5 +120,9 @@
         return [];
     }
 
-    window.itunesCatalog = { searchAlbums };
+    async function searchCatalog(query) {
+        return fetchAlbums(query.trim());
+    }
+
+    window.itunesCatalog = { searchAlbums, searchCatalog };
 })();
