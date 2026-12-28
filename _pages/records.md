@@ -5,13 +5,16 @@ permalink: "/records/"
 
 # Vinyl Records
 
-Retailer prices are entered in MYR. The table shows the lowest and average available retailer price, with both converted to JPY using the latest available exchange rate.
+<!--Retailer prices are entered in MYR. The table shows the lowest and average available retailer price, with both converted to JPY using the latest available exchange rate.
 Add optional cover filenames to the `cover` column; files are loaded from `images/recordcovers/`. If that column is blank or a local cover cannot be loaded, the table searches iTunes for artwork.
 Every CSV header except `notes` is shown as a table column, so adding a column to `records.csv` requires no table-code changes.
 The `sweeLee` and `vinylVox` columns are the Swee Lee and Vinyl Vox MYR prices; blank cells or `null` mean unavailable. Add future retailer columns with a `(MYR)` suffix to include them in the retailer price summaries. Legacy MYR prices have been migrated into the Swee Lee column.
 Use the `notes` column for private record details; it is retained in the CSV but not displayed in the table.
 Choose 10, 25, 50, or all entries per page. Sorting applies to the full record list and then displays the selected page size.
 Mobile cards show only the vinyl, artist, cover, and available lowest/average retailer price summaries with their JPY conversions.
+-->
+
+
 
 <p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
 <p id="records-load-status" role="status" aria-live="polite">Loading records...</p>
