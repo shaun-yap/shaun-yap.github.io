@@ -79,10 +79,10 @@ function renderRecords() {
             ["Vinyl Name", record.vinyl],
             ["Vinyl Pressing Year", record.year],
             ["MYR Price", record.myr === null
-                ? "Not set"
+                ? "Unavailable/Can't Locate"
                 : myrFormatter.format(record.myr)],
             ["JPY Price", record.myr === null
-                ? "Not set"
+                ? "Why convert if I there's no MYR price?"
                 : exchangeRate === null
                     ? "Unavailable"
                     : jpyFormatter.format(record.myr * exchangeRate)],
