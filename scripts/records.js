@@ -61,7 +61,8 @@ function columnDefinitions() {
                 boughtPrice: "Bought Price (MYR)",
                 sweeLee: "Swee Lee (MYR)",
                 vinylVox: "Vinyl Vox (MYR)",
-                cover: "Cover"
+                cover: "Cover",
+                priority: "Urgency"
             };
             return {
                 key,
