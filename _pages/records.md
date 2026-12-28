@@ -6,14 +6,17 @@ permalink: "/records/"
 # Vinyl Records
 
 The JPY prices are converted from MYR using the latest available exchange rate.
+Cover thumbnails use the closest album-art match found for the artist and vinyl name; they may not match the exact pressing.
 
 <p id="exchange-rate-status" role="status" aria-live="polite">Fetching the current MYR to JPY exchange rate...</p>
 <p id="records-load-status" role="status" aria-live="polite">Loading records...</p>
+<p id="cover-art-status" role="status" aria-live="polite">Searching for album cover art...</p>
 
 <div class="records-table-container">
   <table id="records-table" class="records-table" data-records-url="{{ '/records.json' | relative_url }}">
     <thead>
       <tr>
+        <th scope="col">Cover</th>
         <th scope="col"><button type="button" data-sort="artist">Artist Name</button></th>
         <th scope="col"><button type="button" data-sort="vinyl">Vinyl Name</button></th>
         <th scope="col"><button type="button" data-sort="date">Vinyl Pressing Date</button></th>
@@ -34,6 +37,19 @@ The JPY prices are converted from MYR using the latest available exchange rate.
 
   #records-table {
     width: 100%;
+  }
+
+  #records-table th:first-child,
+  #records-table td:first-child {
+    display: none;
+  }
+
+  .record-cover {
+    display: block;
+    width: 6rem;
+    height: 6rem;
+    object-fit: cover;
+    border-radius: 0.25rem;
   }
 
   #records-table th button {
@@ -92,6 +108,10 @@ The JPY prices are converted from MYR using the latest available exchange rate.
       text-align: left;
     }
 
+    #records-table tbody td:first-child {
+      display: grid;
+    }
+
     #records-table tbody td::before {
       content: attr(data-label);
       font-weight: 700;
@@ -99,6 +119,11 @@ The JPY prices are converted from MYR using the latest available exchange rate.
 
     #records-table tbody td[colspan] {
       display: block;
+    }
+
+    .record-cover {
+      width: 5rem;
+      height: 5rem;
     }
   }
 </style>
