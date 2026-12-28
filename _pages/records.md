@@ -19,7 +19,7 @@ Cover thumbnails use the closest album-art match found for the artist and vinyl 
         <th scope="col">Cover</th>
         <th scope="col"><button type="button" data-sort="artist">Artist Name</button></th>
         <th scope="col"><button type="button" data-sort="vinyl">Vinyl Name</button></th>
-        <th scope="col"><button type="button" data-sort="year">Vinyl Pressing Year</button></th>
+        <th scope="col"><button type="button" data-sort="year">Pressing Year</button></th>
         <th scope="col"><button type="button" data-sort="myr">MYR Price</button></th>
         <th scope="col"><button type="button" data-sort="jpy">JPY Price</button></th>
         <th scope="col"><button type="button" data-sort="boughtPrice">Bought Price (MYR)</button></th>
@@ -37,11 +37,6 @@ Cover thumbnails use the closest album-art match found for the artist and vinyl 
 
   #records-table {
     width: 100%;
-  }
-
-  #records-table th:first-child,
-  #records-table td:first-child {
-    display: none;
   }
 
   .record-cover {
@@ -128,4 +123,5 @@ Cover thumbnails use the closest album-art match found for the artist and vinyl 
   }
 </style>
 
+<script src="{{ '/scripts/itunes-catalog.js' | relative_url }}"></script>
 <script src="{{ '/scripts/records.js' | relative_url }}"></script>

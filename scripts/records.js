@@ -132,7 +132,8 @@ async function loadRecords() {
             && typeof record.vinyl === "string"
             && Number.isInteger(record.year)
             && (record.myr === null || Number.isFinite(record.myr))
-            && (record.boughtPrice === null || Number.isFinite(record.boughtPrice));
+            && (record.boughtPrice === null || Number.isFinite(record.boughtPrice))
+            && (record.coverUrl === undefined || typeof record.coverUrl === "string");
 
         if (!Array.isArray(data) || !data.every(isValidRecord)) {
             throw new Error("Each record must include artist, vinyl, year, myr, and boughtPrice fields.");
@@ -150,64 +151,11 @@ async function loadRecords() {
     }
 }
 
-function searchTokens(value) {
-    const ignoredWords = new Set(["a", "an", "and", "of", "the", "for", "to", "in", "on", "edition", "deluxe", "version", "vinyl"]);
-    return value
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter((word) => word && !ignoredWords.has(word));
-}
-
-function tokenMatchRatio(search, candidate) {
-    const candidateTokens = new Set(searchTokens(candidate));
-    const searchTokensList = searchTokens(search);
-    if (searchTokensList.length === 0) return 0;
-    const matches = searchTokensList.filter((word) => candidateTokens.has(word)).length;
-    return matches / searchTokensList.length;
-}
-
 async function findCoverArt(record) {
-    const baseTitle = record.vinyl.split(/\s+[—–-]\s+/)[0];
-    const titleVariants = [...new Set([record.vinyl, baseTitle])];
-
-    for (const title of titleVariants) {
-        const term = encodeURIComponent(`${record.artist} ${title}`);
-        const response = await fetch(
-            `https://itunes.apple.com/search?term=${term}&entity=album&limit=10`
-        );
-        if (!response.ok) {
-            throw new Error(`Album-art search failed (${response.status}).`);
-        }
-
-        const data = await response.json();
-        if (!Array.isArray(data.results)) {
-            throw new Error("Album-art search returned an invalid response.");
-        }
-
-        const bestMatch = data.results
-            .filter((result) =>
-                typeof result.artistName === "string"
-                && typeof result.collectionName === "string"
-                && typeof result.artworkUrl100 === "string"
-            )
-            .map((result) => {
-                const artistMatch = tokenMatchRatio(record.artist, result.artistName);
-                const titleMatch = tokenMatchRatio(title, result.collectionName);
-                return { result, artistMatch, titleMatch, score: artistMatch * 2 + titleMatch };
-            })
-            .filter((match) => match.artistMatch >= 0.5 && match.titleMatch >= 0.3)
-            .sort((left, right) => right.score - left.score)[0];
-
-        if (bestMatch) {
-            return bestMatch.result.artworkUrl100.replace(/\/\d+x\d+bb\.jpg$/, "/300x300bb.jpg");
-        }
-    }
-
-    return null;
+    const matches = await window.itunesCatalog.searchAlbums(record.artist, record.vinyl);
+    return matches.length
+        ? matches[0].artworkUrl100.replace(/\/\d+x\d+bb\.jpg$/, "/300x300bb.jpg")
+        : null;
 }
 
 async function loadCoverArt() {
@@ -218,6 +166,10 @@ async function loadCoverArt() {
 
     let failedSearches = 0;
     await Promise.all(records.map(async (record) => {
+        if (record.coverUrl) {
+            record.coverLoaded = true;
+            return;
+        }
         try {
             record.coverUrl = await findCoverArt(record);
         } catch (error) {
