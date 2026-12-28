@@ -19,7 +19,7 @@ Cover thumbnails use the closest album-art match found for the artist and vinyl 
         <th scope="col">Cover</th>
         <th scope="col"><button type="button" data-sort="artist">Artist Name</button></th>
         <th scope="col"><button type="button" data-sort="vinyl">Vinyl Name</button></th>
-        <th scope="col"><button type="button" data-sort="date">Vinyl Pressing Date</button></th>
+        <th scope="col"><button type="button" data-sort="year">Vinyl Pressing Year</button></th>
         <th scope="col"><button type="button" data-sort="myr">MYR Price</button></th>
         <th scope="col"><button type="button" data-sort="jpy">JPY Price</button></th>
         <th scope="col"><button type="button" data-sort="boughtPrice">Bought Price (MYR)</button></th>

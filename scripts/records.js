@@ -73,7 +73,7 @@ function renderRecords() {
         const values = [
             ["Artist Name", record.artist],
             ["Vinyl Name", record.vinyl],
-            ["Vinyl Pressing Date", record.date],
+            ["Vinyl Pressing Year", record.year],
             ["MYR Price", myrFormatter.format(record.myr)],
             ["JPY Price", exchangeRate === null
                 ? "Unavailable"
@@ -122,7 +122,7 @@ async function loadRecords() {
             && typeof record === "object"
             && typeof record.artist === "string"
             && typeof record.vinyl === "string"
-            && typeof record.date === "string"
+            && Number.isInteger(record.year)
             && Number.isFinite(record.myr)
             && (record.boughtPrice === null || Number.isFinite(record.boughtPrice));
 

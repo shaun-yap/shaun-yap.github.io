@@ -1,8 +1,15 @@
 [
     {
+        "artist": "Noah Kahan",
+        "vinyl": "Live from Fenway Park (EU Press)",
+        "year": 2024,
+        "myr": null,
+        "boughtPrice": 280
+    },
+    {
         "artist": "Laufey",
         "vinyl": "A Matter Of Time - Timeless Blue",
-        "date": "2024-06-15",
+        "year": 2024,
         "myr": 120,
         "boughtPrice": null
     },
@@ -10,7 +17,7 @@
     {
         "artist": "Laufey",
         "vinyl": "Bewitched the Goddess Edition",
-        "date": "2024-06-15",
+        "year": 2024,
         "myr": 120,
         "boughtPrice": null
     },
@@ -18,7 +25,7 @@
     {
         "artist": "Laufey",
         "vinyl": "Typical of Me",
-        "date": "2024-06-15",
+        "year": 2024,
         "myr": 120,
         "boughtPrice": null
     },
@@ -26,7 +33,7 @@
     {
         "artist": "Laufey",
         "vinyl": "Everything I Know About Love",
-        "date": "2024-06-15",
+        "year": 2024,
         "myr": 120,
         "boughtPrice": null
     },
@@ -34,7 +41,7 @@
     {
         "artist": "Ryuichi Sakamoto",
         "vinyl": "Merry Christmas Mr. Lawrence",
-        "date": "2024-06-15",
+        "year": 2024,
         "myr": 120,
         "boughtPrice": null
     }
