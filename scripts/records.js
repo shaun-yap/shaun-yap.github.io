@@ -146,7 +146,7 @@ async function loadRecords() {
         await loadCoverArt();
     } catch (error) {
         console.error("Unable to load records from records.json.", error);
-        recordsStatus.textContent = "Unable to load records.json. Check that it contains a valid JSON array.";
+        recordsStatus.textContent = "You dummy, you made an error in the main JSON didn't you.";
     }
 }
 
