@@ -343,6 +343,10 @@ function setupFeatured(records, rate) {
   const grid = document.getElementById("featured-grid");
   const featured = records
     .filter((record) => String(record.priority || "").trim().toLowerCase() === "high")
+    .filter((record) => {
+      const boughtPrice = record.boughtprice ?? record["bought price"];
+      return !String(boughtPrice ?? "").trim();
+    })
     .slice(0, 10);
 
   featured.forEach((record) => {
