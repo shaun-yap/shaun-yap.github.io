@@ -1,8 +1,54 @@
+// Customize these values to rename or localize CSV fields in the page.
+const HEADER_LABELS = {
+  cover: "Cover image",
+  artist: "Artist",
+  vinyl: "Vinyl",
+  priority: "Priority",
+  sweelee: "sweeLee",
+  vinylvox: "vinylVox",
+  analogueseduction: "analogueSeduction",
+  boughtprice: "Bought price",
+  boughtdate: "Bought date",
+  notes: "Notes"
+};
+
+const UI_TEXT = {
+  rateLoading: "Fetching MYR to JPY rate...",
+  rateUnavailable: "Could not load the live MYR → JPY rate.",
+  conversionUnavailable: "JPY conversion unavailable",
+  noVendorPrice: "No vendor pricing available",
+  noSearchResults: "No matching vinyls with vendor pricing found.",
+  searchPlaceholder: "Search by artist or vinyl...",
+  lowestPrice: "Lowest",
+  coverSearching: "Finding cover...",
+  coverUnavailable: "Cover not found",
+  coverLookupFailed: "Cover lookup unavailable"
+};
+
 const VENDORS = [
-  { key: "sweelee", name: "sweeLee" },
-  { key: "vinylvox", name: "vinylVox" },
-  { key: "analogueseduction", name: "analogueSeduction" }
+  { key: "sweelee", label: HEADER_LABELS.sweelee },
+  { key: "vinylvox", label: HEADER_LABELS.vinylvox },
+  { key: "analogueseduction", label: HEADER_LABELS.analogueseduction }
 ];
+
+const RATE_PROVIDERS = [
+  {
+    name: "Frankfurter",
+    url: "https://api.frankfurter.dev/v1/latest?base=MYR&symbols=JPY",
+    getRate: (data) => data?.rates?.JPY,
+    getDate: (data) => data?.date
+  },
+  {
+    name: "ExchangeRate-API",
+    url: "https://open.er-api.com/v6/latest/MYR",
+    getRate: (data) => data?.rates?.JPY,
+    getDate: (data) => data?.time_last_update_utc
+  }
+];
+
+const COVER_LOOKUPS = new Map();
+let coverLookupQueue = Promise.resolve();
+let lastCoverLookupAt = 0;
 
 function normalizeRecord(row) {
   return Object.fromEntries(
@@ -19,23 +65,31 @@ function parsePrice(raw) {
 }
 
 function getVendors(record) {
-  return VENDORS.flatMap(({ key, name }) => {
+  return VENDORS.flatMap(({ key, label }) => {
     const price = parsePrice(record[key]);
-    return price === null ? [] : [{ name, price }];
+    return price === null ? [] : [{ key, label, price }];
   });
 }
 
 async function getMyrToJpyRate() {
-  const response = await fetch("https://api.frankfurter.app/latest?from=MYR&to=JPY");
-  if (!response.ok) throw new Error(`Rate fetch failed (${response.status})`);
+  const failures = [];
+  for (const provider of RATE_PROVIDERS) {
+    try {
+      const response = await fetch(provider.url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-  const data = await response.json();
-  const rate = Number(data?.rates?.JPY);
-  if (!Number.isFinite(rate) || rate <= 0) {
-    throw new Error("The rate response did not include a valid JPY rate");
+      const data = await response.json();
+      const rate = Number(provider.getRate(data));
+      if (!Number.isFinite(rate) || rate <= 0) {
+        throw new Error("Response did not include a valid JPY rate");
+      }
+      return { rate, date: provider.getDate(data), source: provider.name };
+    } catch (error) {
+      failures.push(`${provider.name}: ${error.message}`);
+    }
   }
 
-  return { rate, date: data.date };
+  throw new Error(failures.join("; "));
 }
 
 function assetUrl(path) {
@@ -44,14 +98,14 @@ function assetUrl(path) {
 }
 
 function formatJpy(amount, rate) {
-  if (amount === null) return "No vendor pricing available";
-  if (!rate) return "JPY conversion unavailable";
+  if (amount === null) return UI_TEXT.noVendorPrice;
+  if (!rate) return UI_TEXT.conversionUnavailable;
   return `≈ ¥${Math.round(amount * rate).toLocaleString()} (${rate.toFixed(2)} JPY/MYR)`;
 }
 
 function formatConversion(vendors, rate) {
-  if (!vendors.length) return "No vendor pricing available";
-  if (!rate) return "JPY conversion unavailable";
+  if (!vendors.length) return UI_TEXT.noVendorPrice;
+  if (!rate) return UI_TEXT.conversionUnavailable;
 
   const converted = vendors.map(({ price }) => Math.round(price * rate));
   const lowest = Math.min(...converted).toLocaleString();
@@ -60,27 +114,124 @@ function formatConversion(vendors, rate) {
   return `${amount} (${rate.toFixed(2)} JPY/MYR)`;
 }
 
-function createRecordCard(record, vendors, rate, featured) {
+async function lookupVinylCover(artist, vinyl) {
+  const escapeTerm = (value) => String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const query = `artist:"${escapeTerm(artist)}" AND release:"${escapeTerm(vinyl)}" AND format:Vinyl`;
+  const url = new URL("https://musicbrainz.org/ws/2/release/");
+  url.searchParams.set("query", query);
+  url.searchParams.set("fmt", "json");
+  url.searchParams.set("limit", "5");
+
+  const response = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`MusicBrainz request failed (HTTP ${response.status})`);
+
+  const data = await response.json();
+  const releases = Array.isArray(data.releases) ? data.releases : [];
+  if (!releases.length) return null;
+
+  const exactTitle = normalizeText(vinyl);
+  const release = releases.find((item) => normalizeText(item.title) === exactTitle) || releases[0];
+  if (!release.id) return null;
+  return `https://coverartarchive.org/release/${encodeURIComponent(release.id)}/front-250`;
+}
+
+function queueCoverLookup(artist, vinyl) {
+  const key = `${normalizeText(artist)}|${normalizeText(vinyl)}`;
+  if (COVER_LOOKUPS.has(key)) return COVER_LOOKUPS.get(key);
+
+  const lookup = coverLookupQueue.then(async () => {
+    const wait = Math.max(0, 1100 - (Date.now() - lastCoverLookupAt));
+    if (wait) await new Promise((resolve) => window.setTimeout(resolve, wait));
+    lastCoverLookupAt = Date.now();
+    return lookupVinylCover(artist, vinyl);
+  });
+  coverLookupQueue = lookup.then(
+    () => undefined,
+    () => undefined
+  );
+  COVER_LOOKUPS.set(key, lookup);
+  return lookup;
+}
+
+function createCover(record, artist, vinyl, root) {
+  const frame = document.createElement("div");
+  frame.className = "cover-frame";
+
+  const placeholder = document.createElement("div");
+  placeholder.className = "cover-placeholder";
+  placeholder.setAttribute("role", "img");
+  placeholder.setAttribute("aria-label", `${HEADER_LABELS.cover}: ${vinyl} by ${artist}`);
+  placeholder.textContent = UI_TEXT.coverSearching;
+
+  const image = document.createElement("img");
+  image.className = "cover";
+  image.alt = `${vinyl} by ${artist}`;
+  image.hidden = true;
+  image.addEventListener("load", () => {
+    placeholder.hidden = true;
+    image.hidden = false;
+  });
+
+  let lookupStarted = false;
+  const findCover = () => {
+    if (lookupStarted) return;
+    lookupStarted = true;
+    queueCoverLookup(artist, vinyl).then((coverUrl) => {
+      if (!coverUrl) {
+        placeholder.textContent = UI_TEXT.coverUnavailable;
+        return;
+      }
+      image.src = coverUrl;
+    }).catch((error) => {
+      placeholder.textContent = UI_TEXT.coverLookupFailed;
+      console.warn(`Could not find cover for "${vinyl}" by "${artist}".`, error);
+    });
+  };
+
+  image.addEventListener("error", () => {
+    image.hidden = true;
+    placeholder.hidden = false;
+    if (lookupStarted) {
+      placeholder.textContent = UI_TEXT.coverUnavailable;
+    } else {
+      findCover();
+    }
+  });
+
+  frame.append(placeholder, image);
+  if (record.cover) {
+    const coverPath = record.cover.split("/").map(encodeURIComponent).join("/");
+    image.src = assetUrl(`/images/recordcovers/${coverPath}`);
+  } else if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      findCover();
+    }, { root });
+    window.requestAnimationFrame(() => {
+      if (frame.isConnected) observer.observe(frame);
+    });
+  } else {
+    findCover();
+  }
+
+  return frame;
+}
+
+function createRecordCard(record, vendors, rate, featured, coverRoot) {
   const artist = record.artist || "Unknown Artist";
   const vinyl = record.vinyl || "Untitled Vinyl";
   const card = document.createElement("article");
   card.className = "record-card";
-
-  if (record.cover) {
-    const cover = document.createElement("img");
-    cover.className = "cover";
-    cover.src = assetUrl(`/images/recordcovers/${record.cover}`);
-    cover.alt = `${vinyl} by ${artist}`;
-    cover.addEventListener("error", () => cover.remove());
-    card.appendChild(cover);
-  }
+  card.appendChild(createCover(record, artist, vinyl, coverRoot || null));
 
   const title = document.createElement("h3");
   title.textContent = vinyl;
+  title.setAttribute("aria-label", `${HEADER_LABELS.vinyl}: ${vinyl}`);
 
   const artistElement = document.createElement("p");
   artistElement.className = "artist";
-  artistElement.textContent = artist;
+  artistElement.textContent = `${HEADER_LABELS.artist}: ${artist}`;
   card.append(title, artistElement);
 
   if (featured) {
@@ -91,8 +242,8 @@ function createRecordCard(record, vendors, rate, featured) {
     const priceElement = document.createElement("p");
     priceElement.className = "lowest-price";
     priceElement.textContent = lowestVendor
-      ? `Lowest: ${lowestVendor.name} — RM ${lowestVendor.price.toFixed(2)}`
-      : "No vendor pricing available";
+      ? `${UI_TEXT.lowestPrice}: ${lowestVendor.label} — RM ${lowestVendor.price.toFixed(2)}`
+      : UI_TEXT.noVendorPrice;
 
     const conversionElement = document.createElement("p");
     conversionElement.className = "lowest-jpy";
@@ -103,9 +254,9 @@ function createRecordCard(record, vendors, rate, featured) {
 
   const vendorList = document.createElement("ul");
   vendorList.className = "vendor-list";
-  vendors.forEach(({ name, price }) => {
+  vendors.forEach(({ label, price }) => {
     const vendor = document.createElement("li");
-    vendor.textContent = `${name}: RM ${price.toFixed(2)}`;
+    vendor.textContent = `${label}: RM ${price.toFixed(2)}`;
     vendorList.appendChild(vendor);
   });
 
@@ -162,6 +313,7 @@ function fieldMatches(query, field) {
 function setupSearch(records, rate) {
   const input = document.getElementById("search-input");
   const results = document.getElementById("search-results");
+  input.placeholder = UI_TEXT.searchPlaceholder;
 
   input.addEventListener("input", () => {
     const query = normalizeText(input.value);
@@ -176,13 +328,13 @@ function setupSearch(records, rate) {
 
     if (!matches.length) {
       const emptyState = document.createElement("p");
-      emptyState.textContent = "No matching vinyls with vendor pricing found.";
+      emptyState.textContent = UI_TEXT.noSearchResults;
       results.appendChild(emptyState);
       return;
     }
 
     matches.forEach((record) => {
-      results.appendChild(createRecordCard(record, getVendors(record), rate, false));
+      results.appendChild(createRecordCard(record, getVendors(record), rate, false, null));
     });
   });
 }
@@ -194,7 +346,7 @@ function setupFeatured(records, rate) {
     .slice(0, 10);
 
   featured.forEach((record) => {
-    grid.appendChild(createRecordCard(record, getVendors(record), rate, true));
+    grid.appendChild(createRecordCard(record, getVendors(record), rate, true, grid));
   });
 
   const previous = document.getElementById("featured-previous");
@@ -235,6 +387,7 @@ function setupFeatured(records, rate) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const status = document.getElementById("rate-status");
+  status.textContent = UI_TEXT.rateLoading;
   const records = Array.isArray(window.VINYL_DATA)
     ? window.VINYL_DATA.map(normalizeRecord)
     : [];
@@ -243,9 +396,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const rateInfo = await getMyrToJpyRate();
     rate = rateInfo.rate;
-    status.textContent = `MYR → JPY rate: ${rate.toFixed(2)} (${rateInfo.date || "latest"})`;
+    status.textContent = `MYR → JPY rate: ${rate.toFixed(2)} (${rateInfo.date || "latest"}, ${rateInfo.source})`;
   } catch (error) {
-    status.textContent = "Could not load the live MYR → JPY rate.";
+    status.textContent = UI_TEXT.rateUnavailable;
     console.error(error);
   }
 

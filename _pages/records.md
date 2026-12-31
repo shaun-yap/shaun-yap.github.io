@@ -98,6 +98,27 @@ permalink: "/records/"
     object-fit: cover;
   }
 
+  .record-card .cover[hidden],
+  .cover-placeholder[hidden] {
+    display: none;
+  }
+
+  .cover-frame {
+    margin-bottom: 0.75rem;
+  }
+
+  .cover-placeholder {
+    display: grid;
+    width: 100%;
+    aspect-ratio: 1;
+    place-items: center;
+    background: #f1f4f4;
+    color: #526060;
+    padding: 0.5rem;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
   .record-card .vendor-list {
     margin: 0.5rem 0;
     padding-left: 1.25rem;
