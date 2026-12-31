@@ -24,7 +24,7 @@ USER_AGENT = (
     "(https://github.com/shaun-yap/shaun-yap.github.io)"
 )
 MIN_REQUEST_INTERVAL = 10
-MAX_RETRIES = 2
+MAX_RETRIES = 5
 
 
 class ThrottledClient:
