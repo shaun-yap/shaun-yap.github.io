@@ -4,9 +4,9 @@ const HEADER_LABELS = {
   artist: "Artist",
   vinyl: "Vinyl",
   priority: "Priority",
-  sweelee: "sweeLee",
-  vinylvox: "vinylVox",
-  analogueseduction: "analogueSeduction",
+  sweelee: "Swee Lee",
+  vinylvox: "Vinyl Vox",
+  analogueseduction: "Analogue Seduction",
   boughtprice: "Bought price",
   boughtdate: "Bought date",
   notes: "Notes"
@@ -47,8 +47,6 @@ const RATE_PROVIDERS = [
 ];
 
 const COVER_LOOKUPS = new Map();
-let coverLookupQueue = Promise.resolve();
-let lastCoverLookupAt = 0;
 
 function normalizeRecord(row) {
   return Object.fromEntries(
@@ -114,41 +112,54 @@ function formatConversion(vendors, rate) {
   return `${amount} (${rate.toFixed(2)} JPY/MYR)`;
 }
 
-async function lookupVinylCover(artist, vinyl) {
-  const escapeTerm = (value) => String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  const query = `artist:"${escapeTerm(artist)}" AND release:"${escapeTerm(vinyl)}" AND format:Vinyl`;
-  const url = new URL("https://musicbrainz.org/ws/2/release/");
-  url.searchParams.set("query", query);
-  url.searchParams.set("fmt", "json");
-  url.searchParams.set("limit", "5");
+function fieldMatchScore(query, field) {
+  const queryTokens = normalizeText(query).split(/\s+/).filter(Boolean);
+  const fieldTokens = normalizeText(field).split(/\s+/).filter(Boolean);
+  if (!queryTokens.length || !fieldTokens.length) return 0;
+
+  const matched = queryTokens.filter((token) => tokenMatches(token, fieldTokens)).length;
+  return matched / queryTokens.length;
+}
+
+async function lookupItunesCover(artist, vinyl) {
+  const url = new URL("https://itunes.apple.com/search");
+  url.searchParams.set("term", `${artist} ${vinyl}`);
+  url.searchParams.set("entity", "album");
+  url.searchParams.set("limit", "50");
 
   const response = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`MusicBrainz request failed (HTTP ${response.status})`);
+  if (!response.ok) throw new Error(`iTunes cover search failed (HTTP ${response.status})`);
 
   const data = await response.json();
-  const releases = Array.isArray(data.releases) ? data.releases : [];
-  if (!releases.length) return null;
+  const results = Array.isArray(data.results) ? data.results : [];
+  const candidates = results
+    .filter((result) => typeof result.artworkUrl100 === "string" && result.artworkUrl100.startsWith("https://"))
+    .map((result) => {
+      const title = normalizeText(result.collectionName);
+      const artistName = normalizeText(result.artistName);
+      const titleScore = fieldMatchScore(vinyl, title);
+      const artistScore = fieldMatchScore(artist, artistName);
+      const exactTitle = title === normalizeText(vinyl);
+      const exactArtist = artistName === normalizeText(artist);
+      return {
+        artwork: result.artworkUrl100,
+        score: titleScore * 10 + artistScore * 3 + (exactTitle ? 10 : 0) + (exactArtist ? 2 : 0),
+        titleScore,
+        artistScore
+      };
+    })
+    .filter((result) => result.titleScore >= 0.25 && result.artistScore >= 0.5)
+    .sort((left, right) => right.score - left.score);
 
-  const exactTitle = normalizeText(vinyl);
-  const release = releases.find((item) => normalizeText(item.title) === exactTitle) || releases[0];
-  if (!release.id) return null;
-  return `https://coverartarchive.org/release/${encodeURIComponent(release.id)}/front-250`;
+  if (!candidates.length) return null;
+  return candidates[0].artwork.replace(/\/\d+x\d+bb(?=\.)/i, "/600x600bb");
 }
 
 function queueCoverLookup(artist, vinyl) {
   const key = `${normalizeText(artist)}|${normalizeText(vinyl)}`;
   if (COVER_LOOKUPS.has(key)) return COVER_LOOKUPS.get(key);
 
-  const lookup = coverLookupQueue.then(async () => {
-    const wait = Math.max(0, 1100 - (Date.now() - lastCoverLookupAt));
-    if (wait) await new Promise((resolve) => window.setTimeout(resolve, wait));
-    lastCoverLookupAt = Date.now();
-    return lookupVinylCover(artist, vinyl);
-  });
-  coverLookupQueue = lookup.then(
-    () => undefined,
-    () => undefined
-  );
+  const lookup = lookupItunesCover(artist, vinyl);
   COVER_LOOKUPS.set(key, lookup);
   return lookup;
 }
