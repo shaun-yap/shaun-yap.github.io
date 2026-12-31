@@ -56,7 +56,7 @@ permalink: "/records/"
 <div id="search-results" class="card-grid"></div>
 
 <script>
-  window.VINYL_DATA = {{ site.data.vinyls | jsonify }};
+  window.VINYL_DATA = {{ site.data.records | jsonify }};
   window.SITE_BASEURL = {{ '' | relative_url | jsonify }};
 </script>
 <script src="{{ '/assets/js/recordsearch.js' | relative_url }}" defer></script>
