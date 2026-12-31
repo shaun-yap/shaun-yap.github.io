@@ -3,6 +3,7 @@ theme: jekyll-theme-cayman
 # Site Data
 title: Shaun Yap
 description: Shaun Yap's Github/Portfolio Page
+data_dir: data
 
 # Google Analytics/Tracking
 google_analytics: G-EHPGC3N6ET

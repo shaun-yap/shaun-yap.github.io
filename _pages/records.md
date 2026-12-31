@@ -6,57 +6,138 @@ permalink: "/records/"
 # Vinyl Records
 
 ## Top 10 Most Wanted
-<p class="rate-status" id="rate-status">Fetching MYR to JPY rate...</p>
+<p class="rate-status" id="rate-status" aria-live="polite">Fetching MYR to JPY rate...</p>
 
-<div class="card-grid" id="featured-grid">
-  {% assign featured = site.data.vinyls | where: "priority", "High" %}
-  {% for item in featured limit: 10 %}
-    <article
-      class="card"
-      data-artist="{{ item.Artist | escape }}"
-      data-vinyl="{{ item.Vinyl | escape }}"
-      data-cover="{{ item.Cover | escape }}"
-    >
-      <img
-        class="cover"
-        src="{{ '/assets/images/' | append: item.Cover | relative_url }}"
-        alt="{{ item.Vinyl | escape }} by {{ item.Artist | escape }}"
-        data-needs-lookup="{% if item.Cover == blank %}true{% else %}false{% endif %}"
-      />
-      <h3>{{ item.Vinyl }}</h3>
-      <p class="artist">{{ item.Artist }}</p>
-
-      <ul class="vendor-list">
-        {% for pair in item %}
-          {% assign key = pair[0] %}
-          {% assign val = pair[1] %}
-          {% unless key == "Cover" or key == "Artist" or key == "Vinyl" or key == "year" or key == "priority" or key == "bought price" or key == "boughtPrice" or key == "notes" %}
-            {% if val != blank %}
-              <li data-vendor="{{ key | escape }}" data-price="{{ val | escape }}">
-                {{ key }}: RM {{ val }}
-              </li>
-            {% endif %}
-          {% endunless %}
-        {% endfor %}
-      </ul>
-
-      <p class="lowest-jpy" data-jpy-target>Calculating JPY...</p>
-    </article>
-  {% endfor %}
-</div>
+<section class="record-gallery" id="featured-gallery" aria-label="Top 10 most wanted records">
+  <div class="gallery-controls">
+    <button type="button" id="featured-previous" aria-label="Previous records">Previous</button>
+    <button type="button" id="featured-next" aria-label="Next records">Next</button>
+  </div>
+  <div class="featured-track" id="featured-grid" aria-live="polite"></div>
+</section>
 
 ## Search Catalog
 
+<label for="search-input">Search by artist or vinyl</label>
 <input
-  type="text"
+  type="search"
   id="search-input"
-  placeholder="Search by vinyl name, artist name, or partial..."
+  placeholder="Search by artist or vinyl..."
   autocomplete="off"
 />
-<div id="search-results" class="card-grid"></div>
+<div id="search-results" class="search-grid" aria-live="polite"></div>
+
+<style>
+  .record-gallery {
+    margin: 1rem 0 2rem;
+  }
+
+  .gallery-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .gallery-controls button {
+    border: 1px solid #157878;
+    border-radius: 0.25rem;
+    background: #fff;
+    color: #157878;
+    cursor: pointer;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .featured-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .featured-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .record-card {
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid #d8e0e0;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 1rem;
+    scroll-snap-align: start;
+  }
+
+  .featured-track .record-card {
+    flex: 1 0 calc((100% - 4rem) / 5);
+  }
+
+  .record-card h3 {
+    margin: 0 0 0.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .record-card p,
+  .record-card .vendor-list li {
+    overflow-wrap: anywhere;
+  }
+
+  .record-card .artist {
+    margin: 0 0 0.6rem;
+  }
+
+  .record-card .cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 0.75rem;
+    object-fit: cover;
+  }
+
+  .record-card .vendor-list {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+  }
+
+  .record-card .lowest-jpy {
+    font-weight: 700;
+  }
+
+  .search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  #search-input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 0.4rem;
+    padding: 0.65rem;
+  }
+
+  @media (max-width: 700px) {
+    .featured-track .record-card {
+      flex-basis: calc((100% - 2rem) / 3);
+      padding: 0.6rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .featured-track {
+      scroll-behavior: auto;
+    }
+  }
+</style>
 
 <script>
   window.VINYL_DATA = {{ site.data.records | jsonify }};
   window.SITE_BASEURL = {{ '' | relative_url | jsonify }};
 </script>
-<script src="{{ '/assets/js/recordsearch.js' | relative_url }}" defer></script>
+<script src="{{ '/scripts/recordsearch.js' | relative_url }}" defer></script>
