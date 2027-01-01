@@ -135,6 +135,25 @@ permalink: "/records/"
     margin-top: 1rem;
   }
 
+  .search-grid .record-card.search-bought {
+    background: #f1f1f1;
+    border-color: #bdbdbd;
+    color: #707070;
+  }
+
+  .search-grid .record-card.search-bought h3 {
+    color: #666;
+  }
+
+  .search-grid .record-card.search-bought .cover {
+    filter: grayscale(1);
+    opacity: 0.75;
+  }
+
+  .search-grid .record-card.search-top-twenty {
+    border: 2px solid #c62828;
+  }
+
   #search-input {
     box-sizing: border-box;
     width: 100%;

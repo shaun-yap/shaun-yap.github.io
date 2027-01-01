@@ -17,7 +17,7 @@ const UI_TEXT = {
   rateUnavailable: "Could not load the live MYR → JPY rate.",
   conversionUnavailable: "JPY conversion unavailable",
   noVendorPrice: "No vendor pricing available",
-  noSearchResults: "No matching vinyls with vendor pricing found.",
+  noSearchResults: "No matching records found.",
   searchPlaceholder: "Search by artist or vinyl...",
   lowestPrice: "Lowest",
   coverSearching: "Finding cover...",
@@ -67,6 +67,18 @@ function getVendors(record) {
     const price = parsePrice(record[key]);
     return price === null ? [] : [{ key, label, price }];
   });
+}
+
+function hasBoughtPrice(record) {
+  const boughtPrice = record.boughtprice ?? record["bought price"];
+  return String(boughtPrice ?? "").trim() !== "";
+}
+
+function getTopTwentyRecords(records) {
+  return records
+    .filter((record) => String(record.priority || "").trim().toLowerCase() === "high")
+    .filter((record) => !hasBoughtPrice(record))
+    .slice(0, 20);
 }
 
 async function getMyrToJpyRate() {
@@ -324,6 +336,7 @@ function fieldMatches(query, field) {
 function setupSearch(records, rate) {
   const input = document.getElementById("search-input");
   const results = document.getElementById("search-results");
+  const topTwenty = new Set(getTopTwentyRecords(records));
   input.placeholder = UI_TEXT.searchPlaceholder;
 
   input.addEventListener("input", () => {
@@ -335,7 +348,7 @@ function setupSearch(records, rate) {
       const artist = normalizeText(record.artist);
       const vinyl = normalizeText(record.vinyl);
       return fieldMatches(query, artist) || fieldMatches(query, vinyl);
-    }).filter((record) => getVendors(record).length > 0);
+    });
 
     if (!matches.length) {
       const emptyState = document.createElement("p");
@@ -345,20 +358,17 @@ function setupSearch(records, rate) {
     }
 
     matches.forEach((record) => {
-      results.appendChild(createRecordCard(record, getVendors(record), rate, false, null));
+      const card = createRecordCard(record, getVendors(record), rate, false, null);
+      if (hasBoughtPrice(record)) card.classList.add("search-bought");
+      if (topTwenty.has(record)) card.classList.add("search-top-twenty");
+      results.appendChild(card);
     });
   });
 }
 
 function setupFeatured(records, rate) {
   const grid = document.getElementById("featured-grid");
-  const featured = records
-    .filter((record) => String(record.priority || "").trim().toLowerCase() === "high")
-    .filter((record) => {
-      const boughtPrice = record.boughtprice ?? record["bought price"];
-      return !String(boughtPrice ?? "").trim();
-    })
-    .slice(0, 20);
+  const featured = getTopTwentyRecords(records);
 
   featured.forEach((record) => {
     grid.appendChild(createRecordCard(record, getVendors(record), rate, true, grid));

@@ -18,3 +18,13 @@ defaults:
       type: "pages"
     values:
       is_post: false
+  - scope:
+      path: ""
+      type: "pages"
+    values:
+      layout: default
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: default

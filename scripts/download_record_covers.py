@@ -9,6 +9,7 @@ Run from the repository root with:
 
 import csv
 import json
+import random
 import re
 import sys
 import time
@@ -27,8 +28,9 @@ USER_AGENT = (
     "(https://github.com/shaun-yap/shaun-yap.github.io)"
 )
 MIN_REQUEST_INTERVAL = 10
+REQUEST_INTERVAL_JITTER_SECONDS = 2
+HTTP_503_PAUSE_SECONDS = 600
 MAX_RETRIES = 5
-HTTP_503_MAX_ATTEMPTS = 5
 
 
 class ThrottledClient:
@@ -36,12 +38,13 @@ class ThrottledClient:
         self.last_request_at = 0.0
 
     def _wait_for_slot(self):
+        jitter = max(0, REQUEST_INTERVAL_JITTER_SECONDS)
+        interval = MIN_REQUEST_INTERVAL + jitter + random.uniform(-jitter, jitter)
         elapsed = time.monotonic() - self.last_request_at
-        if elapsed < MIN_REQUEST_INTERVAL:
-            time.sleep(MIN_REQUEST_INTERVAL - elapsed)
+        if elapsed < interval:
+            time.sleep(interval - elapsed)
 
     def get(self, url, accept):
-        http_503_attempt = 1
         for attempt in range(MAX_RETRIES + 1):
             self._wait_for_slot()
             self.last_request_at = time.monotonic()
@@ -58,15 +61,13 @@ class ThrottledClient:
                     return response.read(), response.headers.get("Content-Type", "")
             except HTTPError as error:
                 if error.code == 503:
-                    if http_503_attempt >= HTTP_503_MAX_ATTEMPTS:
+                    if attempt == MAX_RETRIES:
                         raise
-                    http_503_attempt += 1
                     print(
-                        f"HTTP 503; retrying in 5.0s "
-                        f"({http_503_attempt}/{HTTP_503_MAX_ATTEMPTS})",
+                        f"HTTP 503; waiting {HTTP_503_PAUSE_SECONDS}s before retry",
                         file=sys.stderr,
                     )
-                    time.sleep(5)
+                    time.sleep(HTTP_503_PAUSE_SECONDS)
                     continue
                 retryable = error.code == 429 or 500 <= error.code <= 599
                 if not retryable or attempt == MAX_RETRIES:
