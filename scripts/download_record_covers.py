@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = ROOT / "data" / "records.csv"
 COVER_DIR = ROOT / "images" / "recordcovers"
 USER_AGENT = (
-    "VinylRecordCoverDownloader/1.1 "
+    "VinylRecordCoverDownloader/1.2 "
     "(https://github.com/shaun-yap/shaun-yap.github.io)"
 )
 MIN_REQUEST_INTERVAL = 10
@@ -36,6 +36,8 @@ MAX_RETRIES = 5
 class ThrottledClient:
     def __init__(self):
         self.last_request_at = 0.0
+        self.current_record = None
+        self.records_with_503 = []
 
     def _wait_for_slot(self):
         jitter = max(0, REQUEST_INTERVAL_JITTER_SECONDS)
@@ -61,6 +63,11 @@ class ThrottledClient:
                     return response.read(), response.headers.get("Content-Type", "")
             except HTTPError as error:
                 if error.code == 503:
+                    if (
+                        self.current_record
+                        and self.current_record not in self.records_with_503
+                    ):
+                        self.records_with_503.append(self.current_record)
                     if attempt == MAX_RETRIES:
                         raise
                     print(
@@ -249,6 +256,23 @@ def save_records(fieldnames, records):
     temporary_path.replace(CSV_PATH)
 
 
+def print_lookup_summary(not_found_records, records_with_503):
+    print("\nLookup issues:")
+    if not_found_records:
+        print("No cover found:")
+        for artist, vinyl, reason in not_found_records:
+            print(f"  - {artist} — {vinyl}: {reason}")
+    else:
+        print("No cover found: none")
+
+    if records_with_503:
+        print("Records that received HTTP 503 responses (retries may have succeeded):")
+        for artist, vinyl in records_with_503:
+            print(f"  - {artist} — {vinyl}")
+    else:
+        print("Records that received HTTP 503 responses: none")
+
+
 def main():
     with CSV_PATH.open("r", encoding="utf-8-sig", newline="") as csv_file:
         reader = csv.DictReader(csv_file)
@@ -267,6 +291,7 @@ def main():
     downloaded = 0
     linked = 0
     skipped = 0
+    not_found_records = []
 
     def processing_key(item):
         row_number, record = item
@@ -281,98 +306,106 @@ def main():
         enumerate(records, start=2),
         key=processing_key,
     )
-    for index, record in processing_order:
-        if str(record.get(cover_field) or "").strip():
-            print(f"Row {index}: cover path already set; skipped.")
-            skipped += 1
-            continue
-
-        artist = str(record.get(artist_field) or "").strip()
-        vinyl = str(record.get(vinyl_field) or "").strip()
-        if not artist or not vinyl:
-            print(f"Row {index}: missing artist or vinyl; skipped.")
-            skipped += 1
-            continue
-
-        existing_cover = find_existing_cover(artist, vinyl)
-        if existing_cover:
-            record[cover_field] = existing_cover.name
-            save_records(fieldnames, records)
-            print(f"Linked existing cover {existing_cover.name}")
-            linked += 1
-            continue
-
-        release = search_release(client, artist, vinyl, require_vinyl=True)
-        used_album_fallback = False
-        if not release or not release.get("id"):
-            release = search_release(client, artist, vinyl, require_vinyl=False)
-            used_album_fallback = bool(release and release.get("id"))
-            if not release or not release.get("id"):
-                itunes_cover = download_itunes_cover(client, artist, vinyl)
-                if not itunes_cover:
-                    print(f"No MusicBrainz or iTunes release found: {artist} — {vinyl}")
-                    skipped += 1
-                    continue
-                image_data, content_type, release_id = itunes_cover
-                used_album_fallback = True
-                filename = cover_filename(
-                    artist, vinyl, release_id, content_type
-                )
-                cover_path = COVER_DIR / filename
-                cover_path.write_bytes(image_data)
-                record[cover_field] = filename
-                add_fallback_note(record, notes_field)
-                save_records(fieldnames, records)
-                downloaded += 1
-                print(f"Saved iTunes fallback {filename}")
+    try:
+        for index, record in processing_order:
+            if str(record.get(cover_field) or "").strip():
+                print(f"Row {index}: cover path already set; skipped.")
+                skipped += 1
                 continue
 
-        try:
-            image_data, content_type = download_cover(client, release["id"])
-        except HTTPError as error:
-            if error.code == 404:
-                if not used_album_fallback:
-                    album_release = search_release(
-                        client, artist, vinyl, require_vinyl=False
+            artist = str(record.get(artist_field) or "").strip()
+            vinyl = str(record.get(vinyl_field) or "").strip()
+            if not artist or not vinyl:
+                print(f"Row {index}: missing artist or vinyl; skipped.")
+                skipped += 1
+                continue
+
+            existing_cover = find_existing_cover(artist, vinyl)
+            if existing_cover:
+                record[cover_field] = existing_cover.name
+                save_records(fieldnames, records)
+                print(f"Linked existing cover {existing_cover.name}")
+                linked += 1
+                continue
+
+            client.current_record = (artist, vinyl)
+            release = search_release(client, artist, vinyl, require_vinyl=True)
+            used_album_fallback = False
+            if not release or not release.get("id"):
+                release = search_release(client, artist, vinyl, require_vinyl=False)
+                used_album_fallback = bool(release and release.get("id"))
+                if not release or not release.get("id"):
+                    itunes_cover = download_itunes_cover(client, artist, vinyl)
+                    if not itunes_cover:
+                        reason = "No MusicBrainz or iTunes release found"
+                        print(f"{reason}: {artist} — {vinyl}")
+                        not_found_records.append((artist, vinyl, reason))
+                        skipped += 1
+                        continue
+                    image_data, content_type, release_id = itunes_cover
+                    used_album_fallback = True
+                    filename = cover_filename(
+                        artist, vinyl, release_id, content_type
                     )
-                    if album_release and album_release.get("id"):
-                        used_album_fallback = True
-                        release = album_release
-                        try:
-                            image_data, content_type = download_cover(
-                                client, album_release["id"]
-                            )
-                        except HTTPError as album_error:
-                            if album_error.code == 404:
-                                image_data = None
-                            else:
-                                raise
+                    cover_path = COVER_DIR / filename
+                    cover_path.write_bytes(image_data)
+                    record[cover_field] = filename
+                    add_fallback_note(record, notes_field)
+                    save_records(fieldnames, records)
+                    downloaded += 1
+                    print(f"Saved iTunes fallback {filename}")
+                    continue
+
+            try:
+                image_data, content_type = download_cover(client, release["id"])
+            except HTTPError as error:
+                if error.code == 404:
+                    if not used_album_fallback:
+                        album_release = search_release(
+                            client, artist, vinyl, require_vinyl=False
+                        )
+                        if album_release and album_release.get("id"):
+                            used_album_fallback = True
+                            release = album_release
+                            try:
+                                image_data, content_type = download_cover(
+                                    client, album_release["id"]
+                                )
+                            except HTTPError as album_error:
+                                if album_error.code == 404:
+                                    image_data = None
+                                else:
+                                    raise
+                        else:
+                            image_data = None
                     else:
                         image_data = None
                 else:
-                    image_data = None
-            else:
-                raise
+                    raise
 
-            if image_data is None:
-                itunes_cover = download_itunes_cover(client, artist, vinyl)
-                if not itunes_cover:
-                    print(f"No cover art available: {artist} — {vinyl}")
-                    skipped += 1
-                    continue
-                image_data, content_type, release_id = itunes_cover
-                used_album_fallback = True
-                release = {"id": release_id}
+                if image_data is None:
+                    itunes_cover = download_itunes_cover(client, artist, vinyl)
+                    if not itunes_cover:
+                        reason = "No cover art available"
+                        print(f"{reason}: {artist} — {vinyl}")
+                        not_found_records.append((artist, vinyl, reason))
+                        skipped += 1
+                        continue
+                    image_data, content_type, release_id = itunes_cover
+                    used_album_fallback = True
+                    release = {"id": release_id}
 
-        filename = cover_filename(artist, vinyl, release["id"], content_type)
-        cover_path = COVER_DIR / filename
-        cover_path.write_bytes(image_data)
-        record[cover_field] = filename
-        if used_album_fallback:
-            add_fallback_note(record, notes_field)
-        save_records(fieldnames, records)
-        downloaded += 1
-        print(f"Saved {filename}")
+            filename = cover_filename(artist, vinyl, release["id"], content_type)
+            cover_path = COVER_DIR / filename
+            cover_path.write_bytes(image_data)
+            record[cover_field] = filename
+            if used_album_fallback:
+                add_fallback_note(record, notes_field)
+            save_records(fieldnames, records)
+            downloaded += 1
+            print(f"Saved {filename}")
+    finally:
+        print_lookup_summary(not_found_records, client.records_with_503)
 
     print(f"Finished: downloaded {downloaded}; linked existing {linked}; skipped {skipped}.")
 
