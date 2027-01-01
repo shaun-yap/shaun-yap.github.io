@@ -358,7 +358,7 @@ function setupFeatured(records, rate) {
       const boughtPrice = record.boughtprice ?? record["bought price"];
       return !String(boughtPrice ?? "").trim();
     })
-    .slice(0, 10);
+    .slice(0, 20);
 
   featured.forEach((record) => {
     grid.appendChild(createRecordCard(record, getVendors(record), rate, true, grid));
