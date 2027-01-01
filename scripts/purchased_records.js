@@ -21,9 +21,28 @@ function formatRinggit(amount) {
   }).format(amount);
 }
 
+function assetUrl(path) {
+  const baseUrl = String(window.SITE_BASEURL || "").replace(/\/+$/, "");
+  return `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 function createPurchaseCard(record) {
   const card = document.createElement("article");
   card.className = "purchase-card";
+
+  const cover = String(record.cover || "").trim();
+  if (cover) {
+    const image = document.createElement("img");
+    image.className = "purchase-cover";
+    image.alt = `${record.vinyl || "Untitled Record"} by ${record.artist || "Unknown Artist"}`;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.src = assetUrl(
+      `/images/recordcovers/${cover.split("/").map(encodeURIComponent).join("/")}`
+    );
+    image.addEventListener("error", () => image.remove());
+    card.appendChild(image);
+  }
 
   const title = document.createElement("h2");
   title.textContent = record.vinyl || "Untitled Record";

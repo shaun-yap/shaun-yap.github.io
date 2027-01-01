@@ -40,6 +40,16 @@ permalink: "/purchased-records/"
     background: #fff;
   }
 
+  .purchase-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+    border-radius: 0.25rem;
+    background: #f2f5f5;
+    object-fit: cover;
+  }
+
   .purchase-card h2 {
     margin: 0 0 0.5rem;
     font-size: 1.15rem;
@@ -62,5 +72,6 @@ permalink: "/purchased-records/"
 
 <script>
   window.VINYL_DATA = {{ site.data.records | jsonify }};
+  window.SITE_BASEURL = {{ '' | relative_url | jsonify }};
 </script>
 <script src="{{ '/scripts/purchased_records.js' | relative_url }}" defer></script>
