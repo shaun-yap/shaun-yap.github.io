@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = ROOT / "data" / "records.csv"
 COVER_DIR = ROOT / "images" / "recordcovers"
 USER_AGENT = (
-    "VinylRecordCoverDownloader/1.0 "
+    "VinylRecordCoverDownloader/1.1 "
     "(https://github.com/shaun-yap/shaun-yap.github.io)"
 )
 MIN_REQUEST_INTERVAL = 10
