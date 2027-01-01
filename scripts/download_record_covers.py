@@ -1,7 +1,11 @@
-"""Download missing vinyl covers from MusicBrainz/Cover Art Archive.
+"""Download missing vinyl covers from MusicBrainz, Discogs, then iTunes.
 
 When no vinyl release or vinyl cover art is available, fall back to the
 album release and record that fallback in the CSV notes.
+
+Discogs lookups use the personal access token in the repository-root
+``DisCog token`` file, which is excluded from version control.
+MusicBrainz HTTP 503 responses start a persisted 10-minute cooldown.
 
 Run from the repository root with:
     py -3.12 scripts/download_record_covers.py
@@ -16,13 +20,15 @@ import time
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = ROOT / "data" / "records.csv"
 COVER_DIR = ROOT / "images" / "recordcovers"
+DISCOGS_TOKEN_PATH = ROOT / "DisCog token"
+MUSICBRAINZ_COOLDOWN_PATH = ROOT / ".musicbrainz_cooldown"
 USER_AGENT = (
     "VinylRecordCoverDownloader/1.2 "
     "(https://github.com/shaun-yap/shaun-yap.github.io)"
@@ -30,7 +36,12 @@ USER_AGENT = (
 MIN_REQUEST_INTERVAL = 10
 REQUEST_INTERVAL_JITTER_SECONDS = 2
 HTTP_503_PAUSE_SECONDS = 600
+MUSICBRAINZ_COOLDOWN_SECONDS = 600
 MAX_RETRIES = 5
+
+
+class MusicBrainzUnavailable(RuntimeError):
+    pass
 
 
 class ThrottledClient:
@@ -38,6 +49,37 @@ class ThrottledClient:
         self.last_request_at = 0.0
         self.current_record = None
         self.records_with_503 = []
+        self.musicbrainz_disabled_until = self._read_musicbrainz_cooldown()
+        self.musicbrainz_cooldown_notice_printed = False
+
+    @staticmethod
+    def _read_musicbrainz_cooldown():
+        if not MUSICBRAINZ_COOLDOWN_PATH.is_file():
+            return 0.0
+        try:
+            return float(MUSICBRAINZ_COOLDOWN_PATH.read_text(encoding="utf-8"))
+        except ValueError as error:
+            raise ValueError(
+                f"Invalid MusicBrainz cooldown in {MUSICBRAINZ_COOLDOWN_PATH.name}"
+            ) from error
+
+    @staticmethod
+    def _is_musicbrainz_url(url):
+        return urlparse(url).hostname in {
+            "musicbrainz.org",
+            "coverartarchive.org",
+        }
+
+    def _pause_musicbrainz(self):
+        self.musicbrainz_disabled_until = (
+            time.time() + MUSICBRAINZ_COOLDOWN_SECONDS
+        )
+        temporary_path = MUSICBRAINZ_COOLDOWN_PATH.with_suffix(".tmp")
+        temporary_path.write_text(
+            str(self.musicbrainz_disabled_until), encoding="utf-8"
+        )
+        temporary_path.replace(MUSICBRAINZ_COOLDOWN_PATH)
+        self.musicbrainz_cooldown_notice_printed = False
 
     def _wait_for_slot(self):
         jitter = max(0, REQUEST_INTERVAL_JITTER_SECONDS)
@@ -46,16 +88,26 @@ class ThrottledClient:
         if elapsed < interval:
             time.sleep(interval - elapsed)
 
-    def get(self, url, accept):
+    def get(self, url, accept, extra_headers=None):
+        is_musicbrainz = self._is_musicbrainz_url(url)
+        if is_musicbrainz and time.time() < self.musicbrainz_disabled_until:
+            remaining = self.musicbrainz_disabled_until - time.time()
+            raise MusicBrainzUnavailable(
+                f"MusicBrainz is paused for another {remaining:.0f} seconds."
+            )
+
         for attempt in range(MAX_RETRIES + 1):
             self._wait_for_slot()
             self.last_request_at = time.monotonic()
+            headers = {
+                "Accept": accept,
+                "User-Agent": USER_AGENT,
+            }
+            if extra_headers:
+                headers.update(extra_headers)
             request = Request(
                 url,
-                headers={
-                    "Accept": accept,
-                    "User-Agent": USER_AGENT,
-                },
+                headers=headers,
             )
 
             try:
@@ -68,6 +120,12 @@ class ThrottledClient:
                         and self.current_record not in self.records_with_503
                     ):
                         self.records_with_503.append(self.current_record)
+                    if is_musicbrainz:
+                        self._pause_musicbrainz()
+                        raise MusicBrainzUnavailable(
+                            "MusicBrainz returned HTTP 503; lookups are paused "
+                            "for 10 minutes."
+                        ) from error
                     if attempt == MAX_RETRIES:
                         raise
                     print(
@@ -192,7 +250,7 @@ def cover_filename(artist, vinyl, release_id, content_type):
         "image/webp": ".webp",
     }.get(content_type.split(";", 1)[0].strip().lower())
     if not extension:
-        raise ValueError(f"Cover Art Archive returned unsupported type: {content_type}")
+        raise ValueError(f"Unsupported image content type: {content_type}")
 
     return f"{cover_stem(artist, vinyl)}-{release_id[:8]}{extension}"
 
@@ -200,6 +258,38 @@ def cover_filename(artist, vinyl, release_id, content_type):
 def download_cover(client, release_id):
     url = f"https://coverartarchive.org/release/{release_id}/front-250"
     return client.get(url, "image/*")
+
+
+def download_musicbrainz_cover(client, artist, vinyl):
+    release = search_release(client, artist, vinyl, require_vinyl=True)
+    used_album_fallback = False
+    if not release or not release.get("id"):
+        release = search_release(client, artist, vinyl, require_vinyl=False)
+        used_album_fallback = bool(release and release.get("id"))
+    if not release or not release.get("id"):
+        return None
+
+    try:
+        image_data, content_type = download_cover(client, release["id"])
+    except HTTPError as error:
+        if error.code != 404:
+            raise
+        if used_album_fallback:
+            return None
+
+        album_release = search_release(client, artist, vinyl, require_vinyl=False)
+        if not album_release or not album_release.get("id"):
+            return None
+        try:
+            image_data, content_type = download_cover(client, album_release["id"])
+        except HTTPError as album_error:
+            if album_error.code == 404:
+                return None
+            raise
+        release = album_release
+        used_album_fallback = True
+
+    return image_data, content_type, release["id"], used_album_fallback
 
 
 def search_itunes(client, artist, vinyl):
@@ -247,6 +337,55 @@ def download_itunes_cover(client, artist, vinyl):
     return image_data, content_type, collection_id
 
 
+def search_discogs(client, token, artist, vinyl):
+    url = "https://api.discogs.com/database/search?" + urlencode(
+        {
+            "artist": artist,
+            "release_title": vinyl,
+            "type": "release",
+            "per_page": 50,
+        }
+    )
+    body, _ = client.get(
+        url,
+        "application/json",
+        {"Authorization": f"Discogs token={token}"},
+    )
+    results = json.loads(body.decode("utf-8")).get("results", [])
+    exact_artist = normalize(artist)
+    exact_title = normalize(vinyl)
+
+    for result in results:
+        title = str(result.get("title") or "")
+        result_artist, separator, result_title = title.partition(" - ")
+        if separator:
+            artist_matches = normalize(result_artist) == exact_artist
+        else:
+            artist_matches = True
+            result_title = title
+        if artist_matches and normalize(result_title) == exact_title:
+            return result
+    return None
+
+
+def download_discogs_cover(client, token, artist, vinyl):
+    result = search_discogs(client, token, artist, vinyl)
+    if not result:
+        return None
+
+    artwork_url = str(result.get("cover_image") or "").strip()
+    if not artwork_url or artwork_url.casefold().endswith("/spacer.gif"):
+        return None
+    try:
+        image_data, content_type = client.get(artwork_url, "image/*")
+    except HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+    release_id = str(result.get("id") or "discogs")
+    return image_data, content_type, release_id
+
+
 def save_records(fieldnames, records):
     temporary_path = CSV_PATH.with_suffix(".csv.tmp")
     with temporary_path.open("w", encoding="utf-8", newline="") as csv_file:
@@ -266,7 +405,7 @@ def print_lookup_summary(not_found_records, records_with_503):
         print("No cover found: none")
 
     if records_with_503:
-        print("Records that received HTTP 503 responses (retries may have succeeded):")
+        print("Records that received HTTP 503 responses:")
         for artist, vinyl in records_with_503:
             print(f"  - {artist} — {vinyl}")
     else:
@@ -287,6 +426,17 @@ def main():
     priority_field = find_header(fieldnames, "priority")
     notes_field = find_header(fieldnames, "notes")
     COVER_DIR.mkdir(parents=True, exist_ok=True)
+    discogs_token = (
+        DISCOGS_TOKEN_PATH.read_text(encoding="utf-8").strip()
+        if DISCOGS_TOKEN_PATH.is_file()
+        else ""
+    )
+    if not discogs_token:
+        print(
+            f"Discogs lookup disabled: add a personal access token to "
+            f"{DISCOGS_TOKEN_PATH.name}.",
+            file=sys.stderr,
+        )
     client = ThrottledClient()
     downloaded = 0
     linked = 0
@@ -329,73 +479,42 @@ def main():
                 continue
 
             client.current_record = (artist, vinyl)
-            release = search_release(client, artist, vinyl, require_vinyl=True)
-            used_album_fallback = False
-            if not release or not release.get("id"):
-                release = search_release(client, artist, vinyl, require_vinyl=False)
-                used_album_fallback = bool(release and release.get("id"))
-                if not release or not release.get("id"):
-                    itunes_cover = download_itunes_cover(client, artist, vinyl)
-                    if not itunes_cover:
-                        reason = "No MusicBrainz or iTunes release found"
-                        print(f"{reason}: {artist} — {vinyl}")
-                        not_found_records.append((artist, vinyl, reason))
-                        skipped += 1
-                        continue
-                    image_data, content_type, release_id = itunes_cover
-                    used_album_fallback = True
-                    filename = cover_filename(
-                        artist, vinyl, release_id, content_type
-                    )
-                    cover_path = COVER_DIR / filename
-                    cover_path.write_bytes(image_data)
-                    record[cover_field] = filename
-                    add_fallback_note(record, notes_field)
-                    save_records(fieldnames, records)
-                    downloaded += 1
-                    print(f"Saved iTunes fallback {filename}")
-                    continue
-
             try:
-                image_data, content_type = download_cover(client, release["id"])
-            except HTTPError as error:
-                if error.code == 404:
-                    if not used_album_fallback:
-                        album_release = search_release(
-                            client, artist, vinyl, require_vinyl=False
-                        )
-                        if album_release and album_release.get("id"):
-                            used_album_fallback = True
-                            release = album_release
-                            try:
-                                image_data, content_type = download_cover(
-                                    client, album_release["id"]
-                                )
-                            except HTTPError as album_error:
-                                if album_error.code == 404:
-                                    image_data = None
-                                else:
-                                    raise
-                        else:
-                            image_data = None
-                    else:
-                        image_data = None
-                else:
-                    raise
+                musicbrainz_cover = download_musicbrainz_cover(
+                    client, artist, vinyl
+                )
+            except MusicBrainzUnavailable as error:
+                if not client.musicbrainz_cooldown_notice_printed:
+                    print(str(error), file=sys.stderr)
+                    client.musicbrainz_cooldown_notice_printed = True
+                musicbrainz_cover = None
 
-                if image_data is None:
-                    itunes_cover = download_itunes_cover(client, artist, vinyl)
-                    if not itunes_cover:
-                        reason = "No cover art available"
-                        print(f"{reason}: {artist} — {vinyl}")
-                        not_found_records.append((artist, vinyl, reason))
-                        skipped += 1
-                        continue
-                    image_data, content_type, release_id = itunes_cover
-                    used_album_fallback = True
-                    release = {"id": release_id}
+            used_album_fallback = False
+            if musicbrainz_cover:
+                (
+                    image_data,
+                    content_type,
+                    release_id,
+                    used_album_fallback,
+                ) = musicbrainz_cover
+            else:
+                fallback_cover = (
+                    download_discogs_cover(client, discogs_token, artist, vinyl)
+                    if discogs_token
+                    else None
+                )
+                if not fallback_cover:
+                    fallback_cover = download_itunes_cover(client, artist, vinyl)
+                if not fallback_cover:
+                    reason = "No cover found by MusicBrainz, Discogs, or iTunes"
+                    print(f"{reason}: {artist} — {vinyl}")
+                    not_found_records.append((artist, vinyl, reason))
+                    skipped += 1
+                    continue
+                image_data, content_type, release_id = fallback_cover
+                used_album_fallback = True
 
-            filename = cover_filename(artist, vinyl, release["id"], content_type)
+            filename = cover_filename(artist, vinyl, release_id, content_type)
             cover_path = COVER_DIR / filename
             cover_path.write_bytes(image_data)
             record[cover_field] = filename
