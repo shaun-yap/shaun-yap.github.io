@@ -16,6 +16,7 @@ function parseBoughtPrice(value) {
 
 function formatRinggit(amount) {
   return new Intl.NumberFormat("en-MY", {
+    useGrouping: true,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   }).format(amount);
