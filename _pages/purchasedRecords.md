@@ -43,8 +43,10 @@ permalink: "/purchased-records/"
   .purchase-cover {
     display: block;
     width: 100%;
-    aspect-ratio: 1;
-    margin-bottom: 1rem;
+    max-width: 16rem;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    margin: 0 auto 1rem;
     border-radius: 0.25rem;
     background: #f2f5f5;
     object-fit: cover;
