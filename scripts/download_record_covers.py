@@ -1,7 +1,6 @@
-"""Download missing vinyl covers from MusicBrainz, Discogs, then iTunes.
+"""Download missing vinyl covers from MusicBrainz, then Discogs.
 
-When no vinyl release or vinyl cover art is available, fall back to the
-album release and record that fallback in the CSV notes.
+Only releases explicitly identified as vinyl are considered.
 
 Discogs lookups use the personal access token in the repository-root
 ``DisCog token`` file, which is excluded from version control.
@@ -213,14 +212,12 @@ def find_header(fieldnames, name):
     raise ValueError(f"records.csv is missing the {name!r} column")
 
 
-def search_release(client, artist, vinyl, require_vinyl=True):
+def search_release(client, artist, vinyl):
     escape_term = lambda value: re.sub(r'([+\-&|!(){}\[\]^"~*?:\\/])', r"\\\1", value)
     query = (
         f'artist:"{escape_term(artist)}" AND '
-        f'release:"{escape_term(vinyl)}"'
+        f'release:"{escape_term(vinyl)}" AND format:Vinyl'
     )
-    if require_vinyl:
-        query += " AND format:Vinyl"
     url = "https://musicbrainz.org/ws/2/release/?" + urlencode(
         {"query": query, "fmt": "json", "limit": 5}
     )
@@ -234,13 +231,6 @@ def search_release(client, artist, vinyl, require_vinyl=True):
         (release for release in releases if normalize(release.get("title")) == exact_title),
         releases[0],
     )
-
-
-def add_fallback_note(record, notes_field):
-    note = "Used album instead of vinyl cover"
-    existing = str(record.get(notes_field) or "").strip()
-    if note.casefold() not in existing.casefold():
-        record[notes_field] = f"{existing}; {note}" if existing else note
 
 
 def cover_filename(artist, vinyl, release_id, content_type):
@@ -261,11 +251,7 @@ def download_cover(client, release_id):
 
 
 def download_musicbrainz_cover(client, artist, vinyl):
-    release = search_release(client, artist, vinyl, require_vinyl=True)
-    used_album_fallback = False
-    if not release or not release.get("id"):
-        release = search_release(client, artist, vinyl, require_vinyl=False)
-        used_album_fallback = bool(release and release.get("id"))
+    release = search_release(client, artist, vinyl)
     if not release or not release.get("id"):
         return None
 
@@ -274,67 +260,9 @@ def download_musicbrainz_cover(client, artist, vinyl):
     except HTTPError as error:
         if error.code != 404:
             raise
-        if used_album_fallback:
-            return None
-
-        album_release = search_release(client, artist, vinyl, require_vinyl=False)
-        if not album_release or not album_release.get("id"):
-            return None
-        try:
-            image_data, content_type = download_cover(client, album_release["id"])
-        except HTTPError as album_error:
-            if album_error.code == 404:
-                return None
-            raise
-        release = album_release
-        used_album_fallback = True
-
-    return image_data, content_type, release["id"], used_album_fallback
-
-
-def search_itunes(client, artist, vinyl):
-    url = "https://itunes.apple.com/search?" + urlencode(
-        {"term": f"{artist} {vinyl}", "entity": "album", "limit": 50}
-    )
-    body, _ = client.get(url, "application/json")
-    results = json.loads(body.decode("utf-8")).get("results", [])
-
-    exact_artist = normalize(artist)
-    exact_title = normalize(vinyl)
-    for result in results:
-        if (
-            normalize(result.get("artistName")) == exact_artist
-            and normalize(result.get("collectionName")) == exact_title
-        ):
-            return result
-    return next(
-        (
-            result
-            for result in results
-            if normalize(result.get("collectionName")) == exact_title
-        ),
-        None,
-    )
-
-
-def download_itunes_cover(client, artist, vinyl):
-    result = search_itunes(client, artist, vinyl)
-    if not result:
         return None
 
-    artwork_url = str(result.get("artworkUrl100") or "").strip()
-    if not artwork_url:
-        return None
-
-    artwork_url = re.sub(r"\d+x\d+bb", "600x600bb", artwork_url)
-    try:
-        image_data, content_type = client.get(artwork_url, "image/*")
-    except HTTPError as error:
-        if error.code == 404:
-            return None
-        raise
-    collection_id = str(result.get("collectionId") or "itunes")
-    return image_data, content_type, collection_id
+    return image_data, content_type, release["id"]
 
 
 def search_discogs(client, token, artist, vinyl):
@@ -343,6 +271,7 @@ def search_discogs(client, token, artist, vinyl):
             "artist": artist,
             "release_title": vinyl,
             "type": "release",
+            "format": "Vinyl",
             "per_page": 50,
         }
     )
@@ -356,6 +285,16 @@ def search_discogs(client, token, artist, vinyl):
     exact_title = normalize(vinyl)
 
     for result in results:
+        formats = result.get("format") or []
+        if isinstance(formats, str):
+            formats = [formats]
+        if not any(
+            normalize(part) == "vinyl"
+            for format_name in formats
+            for part in str(format_name).split(",")
+        ):
+            continue
+
         title = str(result.get("title") or "")
         result_artist, separator, result_title = title.partition(" - ")
         if separator:
@@ -424,7 +363,6 @@ def main():
     artist_field = find_header(fieldnames, "artist")
     vinyl_field = find_header(fieldnames, "vinyl")
     priority_field = find_header(fieldnames, "priority")
-    notes_field = find_header(fieldnames, "notes")
     COVER_DIR.mkdir(parents=True, exist_ok=True)
     discogs_token = (
         DISCOGS_TOKEN_PATH.read_text(encoding="utf-8").strip()
@@ -489,14 +427,8 @@ def main():
                     client.musicbrainz_cooldown_notice_printed = True
                 musicbrainz_cover = None
 
-            used_album_fallback = False
             if musicbrainz_cover:
-                (
-                    image_data,
-                    content_type,
-                    release_id,
-                    used_album_fallback,
-                ) = musicbrainz_cover
+                image_data, content_type, release_id = musicbrainz_cover
             else:
                 fallback_cover = (
                     download_discogs_cover(client, discogs_token, artist, vinyl)
@@ -504,22 +436,21 @@ def main():
                     else None
                 )
                 if not fallback_cover:
-                    fallback_cover = download_itunes_cover(client, artist, vinyl)
-                if not fallback_cover:
-                    reason = "No cover found by MusicBrainz, Discogs, or iTunes"
+                    reason = (
+                        "No vinyl cover found by MusicBrainz or Discogs"
+                        if discogs_token
+                        else "No MusicBrainz vinyl cover found; Discogs lookup disabled"
+                    )
                     print(f"{reason}: {artist} — {vinyl}")
                     not_found_records.append((artist, vinyl, reason))
                     skipped += 1
                     continue
                 image_data, content_type, release_id = fallback_cover
-                used_album_fallback = True
 
             filename = cover_filename(artist, vinyl, release_id, content_type)
             cover_path = COVER_DIR / filename
             cover_path.write_bytes(image_data)
             record[cover_field] = filename
-            if used_album_fallback:
-                add_fallback_note(record, notes_field)
             save_records(fieldnames, records)
             downloaded += 1
             print(f"Saved {filename}")
