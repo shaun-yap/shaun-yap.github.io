@@ -26,9 +26,9 @@ USER_AGENT = (
     "VinylRecordCoverDownloader/1.0 "
     "(https://github.com/shaun-yap/shaun-yap.github.io)"
 )
-MIN_REQUEST_INTERVAL = 5
+MIN_REQUEST_INTERVAL = 10
 MAX_RETRIES = 5
-HTTP_503_MAX_ATTEMPTS = 3
+HTTP_503_MAX_ATTEMPTS = 5
 
 
 class ThrottledClient:
@@ -108,6 +108,11 @@ class ThrottledClient:
 
 def normalize(value):
     return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
+
+
+def artist_sort_key(value):
+    artist = re.sub(r"^the\s+", "", str(value or "").strip(), flags=re.IGNORECASE)
+    return normalize(artist)
 
 
 def cover_stem(artist, vinyl):
@@ -262,12 +267,18 @@ def main():
     linked = 0
     skipped = 0
 
+    def processing_key(item):
+        row_number, record = item
+        is_high_priority = normalize(record.get(priority_field)) == "high"
+        return (
+            not is_high_priority,
+            row_number if is_high_priority else 0,
+            "" if is_high_priority else artist_sort_key(record.get(artist_field)),
+        )
+
     processing_order = sorted(
         enumerate(records, start=2),
-        key=lambda item: (
-            normalize(item[1].get(priority_field)) != "high",
-            item[0],
-        ),
+        key=processing_key,
     )
     for index, record in processing_order:
         if str(record.get(cover_field) or "").strip():
@@ -371,3 +382,9 @@ if __name__ == "__main__":
     except (HTTPError, URLError, OSError, ValueError, json.JSONDecodeError) as error:
         print(f"Cover download failed: {error}", file=sys.stderr)
         sys.exit(1)
+    finally:
+        if sys.stdin.isatty():
+            try:
+                input("Press Enter to close...")
+            except EOFError:
+                pass
